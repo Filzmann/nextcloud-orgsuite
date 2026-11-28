@@ -14,6 +14,7 @@ final class SuiteTargetCatalog {
     private const BR_TARGETS = [
         ['app' => 'brtop', 'route' => 'brtop.page.index', 'label' => 'Sitzungen'],
         ['app' => 'brstunden', 'route' => 'brstunden.page.index', 'label' => 'Stunden'],
+        ['app' => 'brsprechstundenbuch', 'route' => 'brsprechstundenbuch.page.index', 'label' => 'Sprechstunden'],
     ];
 
     /**
