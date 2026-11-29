@@ -170,6 +170,58 @@ try {
     unlink($tmpGoodWebsite);
 }
 
+// websiteFor() mit Produkt das website=null hat
+$tmpNullWebsite = tempnam(sys_get_temp_dir(), 'catalog');
+file_put_contents($tmpNullWebsite, json_encode([
+    'version' => 1,
+    'entries' => [
+        ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+        ['id' => 'flznull', 'kind' => 'product', 'suite' => 'flz', 'order' => 99, 'route' => 'flznull.page.index', 'productLabel' => 'Null', 'navigationLabel' => 'Null', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+    ],
+], JSON_THROW_ON_ERROR));
+try {
+    $nullCatalog = new FlzProductCatalog($tmpNullWebsite);
+    assertSameValue(null, $nullCatalog->websiteFor('flznull'), 'websiteFor muss null für Produkt mit website=null liefern.');
+} finally {
+    unlink($tmpNullWebsite);
+}
+
+// websiteFor() mit ungültiger HTTP-URL (kein HTTPS) im Produkt
+// Wir setzen den Catalog direkt ohne Validierung, um die websiteFor()-Validierung zu testen
+$reflectionClass = new \ReflectionClass(FlzProductCatalog::class);
+$httpCatalog = $reflectionClass->newInstance();
+$catalogProperty = $reflectionClass->getProperty('catalog');
+$catalogProperty->setAccessible(true);
+$catalogProperty->setValue($httpCatalog, [
+    'version' => 1,
+    'entries' => [
+        ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+        ['id' => 'flzhttp', 'kind' => 'product', 'suite' => 'flz', 'order' => 99, 'route' => 'flzhttp.page.index', 'productLabel' => 'HTTP', 'navigationLabel' => 'HTTP', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => 'http://insecure.example'],
+    ],
+]);
+assertThrows(static fn() => $httpCatalog->websiteFor('flzhttp'), InvalidArgumentException::class, 'websiteFor mit HTTP-URL muss InvalidArgumentException werfen.');
+
+// websiteFor() mit Zugangsdaten in der URL
+$reflectionClass = new \ReflectionClass(FlzProductCatalog::class);
+$credsCatalog = $reflectionClass->newInstance();
+$catalogProperty = $reflectionClass->getProperty('catalog');
+$catalogProperty->setAccessible(true);
+$catalogProperty->setValue($credsCatalog, [
+    'version' => 1,
+    'entries' => [
+        ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+        ['id' => 'flzcreds', 'kind' => 'product', 'suite' => 'flz', 'order' => 99, 'route' => 'flzcreds.page.index', 'productLabel' => 'Creds', 'navigationLabel' => 'Creds', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => 'https://user:pass@example.com'],
+    ],
+]);
+assertThrows(static fn() => $credsCatalog->websiteFor('flzcreds'), InvalidArgumentException::class, 'websiteFor mit Zugangsdaten in URL muss InvalidArgumentException werfen.');
+
+// validate() mit Zugangsdaten in URL (existiert bereits, aber zur Vollständigkeit der Coverage)
+$productWithCredsInValidate = array_merge($product, ['id' => 'flzvalcreds', 'website' => 'https://user:pass@example.com']);
+assertThrows(static fn() => FlzProductCatalog::validate(['version' => 1, 'entries' => [
+    $base['entries'][0],
+    $productWithCredsInValidate,
+]]), UnexpectedValueException::class, 'validate mit Zugangsdaten in URL muss UnexpectedValueException werfen.');
+
 echo 'FlzProductCatalogContractTest: OK' . PHP_EOL;
 
 }
