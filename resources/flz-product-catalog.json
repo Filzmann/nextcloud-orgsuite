@@ -12,7 +12,8 @@
       "standalone": false,
       "menu": false,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": null
     },
     {
       "id": "flzcalendar",
@@ -25,7 +26,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flzplaner",
@@ -38,7 +40,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flzurlaub",
@@ -51,7 +54,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flzroom",
@@ -64,7 +68,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flzrecruitment",
@@ -77,7 +82,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flzbqplanung",
@@ -90,7 +96,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": false,
-      "productBundle": false
+      "productBundle": false,
+      "website": "https://simonbeyer.de/filzmann/"
     },
     {
       "id": "flz_akut",
@@ -103,7 +110,8 @@
       "standalone": true,
       "menu": true,
       "fullSuiteBundle": true,
-      "productBundle": true
+      "productBundle": true,
+      "website": "https://simonbeyer.de/filzmann/"
     }
   ]
 }

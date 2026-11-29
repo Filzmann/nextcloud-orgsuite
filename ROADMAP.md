@@ -45,3 +45,24 @@ Bei der späteren Umsetzung wechseln sichtbare Navigation, Status- und
 Fehlermeldungen auf Nextcloud-l10n; Produkt-IDs, Routen, Suite-Schlüssel und
 Capability-Verträge bleiben sprachneutral. PHP-/JavaScript-Übergabe,
 Fallback, Platzhalter und Escaping werden app-lokal geprüft.
+
+## Entscheidungen
+
+### 2026-12-19 – Monetarisierungsstrategie und Vendor-Hub (flzroom-compatibel)
+
+Entscheidung (Simon): Der Nextcloud App Store dient ausschließlich als
+Distributionskanal (gratis, AGPL). Monetarisierung erfolgt über Dienstleistungen
+(Einrichtung, Pflege, Support, Custom Dev). Der Vendor-Hub ist
+https://simonbeyer.de/filzmann/. Produkt- und Website-Verweise erfolgen dezent
+über Store-Beschreibung, README, Dokumentation, About-/Info-Bereich und die
+Suite-Navigation. Keine Werbung im Arbeitsablauf, keine Telemetrie.
+
+Im Produktkatalog (`FlzProductCatalog`) werden FLZ-Produkte (`kind=product`,
+`suite=flz`) auf den Vendor-Hub verlinkt (https://simonbeyer.de/filzmann/).
+Produktspezifische Deep-Links nur bei Verifizierbarkeit auf simonbeyer.de,
+sonst Hub-URL. Infrastruktur-Einträge (z. B. `orgsuite`) erhalten `null` als
+Website-Feld. Das optionale `website`-Feld im Katalog ist statische
+Produktmetadaten und berührt den bestehenden Mechanismus für konfigurierbare
+externe Menülinks (`ExternalLinkSettingsService`, admin-konfiguriert, HTTPS-only)
+nicht — keine doppelte Wahrheitsquelle. Die externen Menülinks bleiben der
+autoritative Mechanismus für dynamisch administrierte externe Navigation.

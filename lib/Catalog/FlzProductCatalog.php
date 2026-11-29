@@ -71,6 +71,38 @@ final class FlzProductCatalog {
         throw new InvalidArgumentException("Unbekanntes FLZ-Produkt: {$appId}");
     }
 
+    /**
+     * Liefert die Website-URL für ein FLZ-Produkt.
+     * FLZ-Produkte zeigen auf den Vendor-Hub (https://simonbeyer.de/filzmann/).
+     * Infrastruktur-Einträge liefern null.
+     * Das Feld ist additiv und optional - fehlende Werte werden als null behandelt.
+     */
+    public function websiteFor(string $appId): ?string {
+        try {
+            $product = $this->product($appId);
+        } catch (InvalidArgumentException) {
+            // Unbekannte AppIds
+            return null;
+        }
+
+        $website = $product['website'] ?? null;
+        if ($website === null) {
+            return null;
+        }
+
+        // Validierung für die Rückgabe - wirft InvalidArgumentException bei ungültiger URL
+        $parts = parse_url($website);
+        if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
+            || trim((string)($parts['host'] ?? '')) === '') {
+            throw new InvalidArgumentException("Website-URL muss eine gültige HTTPS-URL sein: {$website}");
+        }
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            throw new InvalidArgumentException("Website-URL darf keine Zugangsdaten enthalten: {$website}");
+        }
+
+        return $website;
+    }
+
     /** @return list<string> */
     public function fullSuiteAppIds(): array {
         return [
@@ -132,6 +164,10 @@ final class FlzProductCatalog {
                     || $entry['productLabel'] !== null || $entry['navigationLabel'] !== null || $entry['standalone'] || $entry['menu']) {
                     throw new UnexpectedValueException('Infrastruktur darf keine Fachnavigation definieren.');
                 }
+                // Infrastruktur: website muss null sein
+                if (($entry['website'] ?? null) !== null) {
+                    throw new UnexpectedValueException('Infrastruktur darf keine Website-URL besitzen.');
+                }
             } elseif ($entry['kind'] === 'product') {
                 if (!is_string($entry['suite']) || $entry['suite'] === ''
                     || !is_int($entry['order']) || $entry['order'] < 0
@@ -139,6 +175,18 @@ final class FlzProductCatalog {
                     || !is_string($entry['productLabel']) || $entry['productLabel'] === ''
                     || !is_string($entry['navigationLabel']) || $entry['navigationLabel'] === '') {
                     throw new UnexpectedValueException("Fachprodukt {$id} besitzt ungültige Navigationsdaten.");
+                }
+                // Produkt: website muss null oder gültige HTTPS-URL sein
+                if (($entry['website'] ?? null) !== null) {
+                    $website = $entry['website'];
+                    $parts = parse_url($website);
+                    if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
+                        || trim((string)($parts['host'] ?? '')) === '') {
+                        throw new UnexpectedValueException("Website-URL muss eine gültige HTTPS-URL sein: {$website}");
+                    }
+                    if (isset($parts['user']) || isset($parts['pass'])) {
+                        throw new UnexpectedValueException("Website-URL darf keine Zugangsdaten enthalten: {$website}");
+                    }
                 }
                 if ($entry['menu']) {
                     $orderKey = $entry['suite'] . ':' . $entry['order'];

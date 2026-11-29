@@ -102,6 +102,74 @@ try {
     unlink($tmpInfra);
 }
 
+// websiteFor(): Accessor für Website-URLs
+assertSameValue('https://simonbeyer.de/filzmann/', $catalog->websiteFor('flzcalendar'), 'websiteFor muss die Website-URL für FLZ-Produkte liefern.');
+assertSameValue(null, $catalog->websiteFor('orgsuite'), 'websiteFor muss null für Infrastruktur-Einträge liefern.');
+assertSameValue(null, $catalog->websiteFor('unbekannt'), 'websiteFor muss null für unbekannte AppIds liefern.');
+
+// validate(): Website-Feld Validierung
+$baseWithWebsite = ['version' => 1, 'entries' => [
+    ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+    ['id' => 'flztest', 'kind' => 'product', 'suite' => 'flz', 'order' => 10, 'route' => 'flztest.page.index', 'productLabel' => 'Test', 'navigationLabel' => 'Test', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => 'https://simonbeyer.de/filzmann/'],
+]];
+assertSameValue(1, FlzProductCatalog::validate($baseWithWebsite)['version'], 'Gültiger Katalog mit website-Feldern muss validieren.');
+
+// Fehlende website-Felder sind erlaubt (additiv optional)
+$baseWithoutWebsite = $base;
+$baseWithoutWebsite['entries'][] = array_merge($product, ['id' => 'flztest2', 'route' => 'flztest2.page.index']);
+assertSameValue(1, FlzProductCatalog::validate($baseWithoutWebsite)['version'], 'Katalog ohne website-Felder muss weiterhin validieren (additiv).');
+
+// Infrastruktur mit Website-URL muss abgelehnt werden
+$infraWithWebsite = $base;
+$infraWithWebsite['entries'][0] = array_merge($infraWithWebsite['entries'][0], ['website' => 'https://example.com']);
+assertThrows(static fn() => FlzProductCatalog::validate($infraWithWebsite), UnexpectedValueException::class, 'Infrastruktur mit Website-URL muss abgelehnt werden.');
+
+// Produkt mit ungültiger Website-URL (HTTP) muss abgelehnt werden
+$productBadScheme = $base;
+$productBadScheme['entries'][] = array_merge($product, ['id' => 'flztest3', 'website' => 'http://example.com']);
+assertThrows(static fn() => FlzProductCatalog::validate($productBadScheme), UnexpectedValueException::class, 'Produkt mit HTTP-Website-URL muss abgelehnt werden.');
+
+// Produkt mit ungültiger Website-URL (kein Host) muss abgelehnt werden
+$productBadHost = $base;
+$productBadHost['entries'][] = array_merge($product, ['id' => 'flztest4', 'website' => 'https://']);
+assertThrows(static fn() => FlzProductCatalog::validate($productBadHost), UnexpectedValueException::class, 'Produkt mit ungültiger Website-URL (kein Host) muss abgelehnt werden.');
+
+// Produkt mit Zugangsdaten in URL muss abgelehnt werden
+$productWithCreds = $base;
+$productWithCreds['entries'][] = array_merge($product, ['id' => 'flztest5', 'website' => 'https://user:pass@example.com']);
+assertThrows(static fn() => FlzProductCatalog::validate($productWithCreds), UnexpectedValueException::class, 'Produkt mit Zugangsdaten in Website-URL muss abgelehnt werden.');
+
+// websiteFor() mit ungültiger URL im Katalog Muss Ausnahme bei Lazy-Validierung werfen (analog Zeile 43: ->entries() löst Lazy-Load/Validierung aus)
+$tmpBadWebsite = tempnam(sys_get_temp_dir(), 'catalog');
+file_put_contents($tmpBadWebsite, json_encode([
+    'version' => 1,
+    'entries' => [
+        ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+        ['id' => 'flzbad', 'kind' => 'product', 'suite' => 'flz', 'order' => 99, 'route' => 'flzbad.page.index', 'productLabel' => 'Bad', 'navigationLabel' => 'Bad', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => 'http://insecure.com'],
+    ],
+], JSON_THROW_ON_ERROR));
+try {
+    assertThrows(static fn() => (new FlzProductCatalog($tmpBadWebsite))->entries(), UnexpectedValueException::class, 'Katalog mit ungültiger Website-URL muss bei Lazy-Validierung abgelehnt werden.');
+} finally {
+    unlink($tmpBadWebsite);
+}
+
+// websiteFor() mit gültiger URL im Katalog
+$tmpGoodWebsite = tempnam(sys_get_temp_dir(), 'catalog');
+file_put_contents($tmpGoodWebsite, json_encode([
+    'version' => 1,
+    'entries' => [
+        ['id' => 'orgsuite', 'kind' => 'infrastructure', 'suite' => null, 'order' => null, 'route' => null, 'productLabel' => null, 'navigationLabel' => null, 'standalone' => false, 'menu' => false, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => null],
+        ['id' => 'flzgood', 'kind' => 'product', 'suite' => 'flz', 'order' => 99, 'route' => 'flzgood.page.index', 'productLabel' => 'Good', 'navigationLabel' => 'Good', 'standalone' => true, 'menu' => true, 'fullSuiteBundle' => true, 'productBundle' => true, 'website' => 'https://simonbeyer.de/filzmann/products/good'],
+    ],
+], JSON_THROW_ON_ERROR));
+try {
+    $goodCatalog = new FlzProductCatalog($tmpGoodWebsite);
+    assertSameValue('https://simonbeyer.de/filzmann/products/good', $goodCatalog->websiteFor('flzgood'), 'websiteFor muss gültige Produkt-Deep-Links liefern.');
+} finally {
+    unlink($tmpGoodWebsite);
+}
+
 echo 'FlzProductCatalogContractTest: OK' . PHP_EOL;
 
 }
