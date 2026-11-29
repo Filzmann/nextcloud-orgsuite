@@ -59,6 +59,13 @@ OC.L10N.register(
     "Ungültige Navigationskonfiguration." : "Invalid navigation configuration.",
     "Unbekannte oder unvollständige Navigationskonfiguration." : "Unknown or incomplete navigation configuration.",
     "Ungültige Reihenfolge." : "Invalid order.",
-    "Die FLZ-Menübezeichnung muss aus höchstens 40 sichtbaren Zeichen bestehen." : "The FLZ menu label must consist of at most 40 visible characters."
+    "Die FLZ-Menübezeichnung muss aus höchstens 40 sichtbaren Zeichen bestehen." : "The FLZ menu label must consist of at most 40 visible characters.",
+    "Nur 1 oder 0 sind als Wert zulässig." : "Only 1 or 0 are allowed as a value.",
+    "Suite-Menü anzeigen" : "Show suite menu",
+    "Suite-Menü-Einstellung gespeichert." : "Suite menu setting saved.",
+    "Suite-Menü-Einstellung konnte nicht geladen werden." : "Suite menu setting could not be loaded.",
+    "Suite-Menü-Einstellung konnte nicht gespeichert werden." : "Suite menu setting could not be saved.",
+    "Suite-Menü-Einstellung speichern" : "Save suite menu setting",
+    "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein." : "When deactivated, OrgSuite does not register FLZ/BR entries in the Nextcloud app menu; the apps then show their own main navigation entries.",
 },
 "nplurals=2; plural=(n != 1);");

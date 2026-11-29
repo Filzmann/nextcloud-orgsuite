@@ -32,7 +32,7 @@ namespace {
     if ($form->appName !== 'orgsuite' || $form->templateName !== 'admin') {
         throw new RuntimeException('OrgSuite rendert nicht das eigene Admin-Template.');
     }
-    if (Util::$scripts !== [['orgsuite', 'suite-label-admin'], ['orgsuite', 'external-links-admin']] || Util::$styles !== [['orgsuite', 'external-links-admin']]) {
+    if (Util::$scripts !== [['orgsuite', 'suite-label-admin'], ['orgsuite', 'suite-menu-admin'], ['orgsuite', 'external-links-admin']] || Util::$styles !== [['orgsuite', 'external-links-admin']]) {
         throw new RuntimeException('OrgSuite lädt die Adminassets nicht vollständig.');
     }
     if ((new Admin())->getSection() !== 'orgsuite' || (new Admin())->getPriority() !== 20) {

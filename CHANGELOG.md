@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Suite-Menü-Schalter: Admin-Toggle `menu_enabled` (AppConfig `orgsuite`, Werte
+  `1`/`0`, Default `1`) im OrgSuite-Adminbereich; FLZ/BR-Hauptnavigation wird nur
+  bei `1` registriert. Neue Capability `OCA\OrgSuite\Capability\SuiteMenuCapability`
+  (`['orgsuite' => ['menu_enabled' => bool]]`) für die Fachapp-Fallback-Regel.
+  Tests: `tests/SuiteMenuCapabilityTest.php`, `tests/SuiteMenuNavigationExecutionTest.php`,
+  `tests/SuiteMenuAdminControllerTest.php`.
+
 - Nichtanwendbarkeit eigener PersonalData- und PermissionProvider für den
   aktuellen Navigations-/Konfigurationsumfang im Architekturvertrag begründet;
   vorhandener Processing-Katalog bleibt die Quelle der statischen Metadaten.

@@ -13,4 +13,5 @@ $organizationAdminUrl = Server::get(IURLGenerator::class)->linkToRoute('flz_orga
     <p><a class="button" href="<?php print_unescaped($organizationAdminUrl); ?>"><?php p($l->t('Zur Organisationsverwaltung (flz_organization)')); ?></a></p>
     <div id="orgsuite-external-links-admin"></div>
     <div id="orgsuite-suite-label-admin"></div>
+    <div id="orgsuite-suite-menu-admin"></div>
 </section>

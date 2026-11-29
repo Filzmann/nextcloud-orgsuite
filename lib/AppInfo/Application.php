@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\AppInfo;
 
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\OrgSuite\Capability\SuiteMenuCapability;
 use OCA\OrgSuite\Privacy\OrgSuiteProcessingMetadataProviderListener;
 
 use OCA\OrgSuite\Listener\NavigationListener;
@@ -31,6 +32,7 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, OrgSuiteProcessingMetadataProviderListener::class);
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, NavigationListener::class);
         $context->registerEventListener(BeforeTemplateRenderedEvent::class, SuiteAssetsListener::class);
+        $context->registerCapability(SuiteMenuCapability::class);
     }
 
     public function boot(IBootContext $context): void {

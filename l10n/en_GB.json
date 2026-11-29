@@ -44,20 +44,27 @@
   "Nach oben": "Move up",
   "Nach unten": "Move down",
   "Neuer Tab": "New tab",
+  "Nur 1 oder 0 sind als Wert zulässig.": "Only 1 or 0 are allowed as a value.",
   "Organisationsweite Einstellungen (Organisation, Kalenderkontext, Rechte innerhalb von Fachgruppen) werden in der flz_organization-Verwaltung gepflegt.": "Organization-wide settings (organization, calendar context, permissions within business groups) are maintained in the flz_organization administration.",
   "Sitzungen": "Meetings",
   "Sprechstunden": "Consultation hours",
   "Stunden": "Hours",
   "Suite": "Suite",
   "Suite-Menü": "Suite menu",
+  "Suite-Menü anzeigen": "Show suite menu",
+  "Suite-Menü-Einstellung gespeichert.": "Suite menu setting saved.",
+  "Suite-Menü-Einstellung konnte nicht geladen werden.": "Suite menu setting could not be loaded.",
+  "Suite-Menü-Einstellung konnte nicht gespeichert werden.": "Suite menu setting could not be saved.",
+  "Suite-Menü-Einstellung speichern": "Save suite menu setting",
   "Unbekannte oder unvollständige Navigationskonfiguration.": "Unknown or incomplete navigation configuration.",
   "Unbenannter Link": "Unnamed link",
   "Ungültige Navigationskonfiguration.": "Invalid navigation configuration.",
   "Ungültige Reihenfolge.": "Invalid order.",
+  "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.": "When deactivated, OrgSuite does not register FLZ/BR entries in the Nextcloud app menu; the apps then show their own main navigation entries.",
   "Zur Organisationsverwaltung (flz_organization)": "Go to organization administration (flz_organization)",
   "externer Link": "external link",
   "{label} verschieben": "move {label}",
   "{suite}-Menü": "{suite} menu",
   "Öffnen": "Open"
-}
+ }
 }
