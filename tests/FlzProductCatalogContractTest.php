@@ -126,18 +126,19 @@ assertThrows(static fn() => FlzProductCatalog::validate($infraWithWebsite), Unex
 
 // Produkt mit ungültiger Website-URL (HTTP) muss abgelehnt werden
 $productBadScheme = $base;
-$productBadScheme['entries'][] = array_merge($product, ['id' => 'flztest3', 'website' => 'http://example.com']);
+$productBadScheme['entries'][] = array_merge($product, ['id' => 'flztest3', 'route' => 'flztest3.page.index', 'website' => 'http://example.com']);
 assertThrows(static fn() => FlzProductCatalog::validate($productBadScheme), UnexpectedValueException::class, 'Produkt mit HTTP-Website-URL muss abgelehnt werden.');
 
 // Produkt mit ungültiger Website-URL (kein Host) muss abgelehnt werden
 $productBadHost = $base;
-$productBadHost['entries'][] = array_merge($product, ['id' => 'flztest4', 'website' => 'https://']);
+$productBadHost['entries'][] = array_merge($product, ['id' => 'flztest4', 'route' => 'flztest4.page.index', 'website' => 'https://']);
 assertThrows(static fn() => FlzProductCatalog::validate($productBadHost), UnexpectedValueException::class, 'Produkt mit ungültiger Website-URL (kein Host) muss abgelehnt werden.');
 
 // Produkt mit Zugangsdaten in URL muss abgelehnt werden
 $productWithCreds = $base;
-$productWithCreds['entries'][] = array_merge($product, ['id' => 'flztest5', 'website' => 'https://user:pass@example.com']);
-assertThrows(static fn() => FlzProductCatalog::validate($productWithCreds), UnexpectedValueException::class, 'Produkt mit Zugangsdaten in Website-URL muss abgelehnt werden.');
+$productWithCreds['entries'][] = array_merge($product, ['id' => 'flztest5', 'route' => 'flztest5.page.index', 'website' => 'https://user:pass@example.com']);
+$exception = assertThrows(static fn() => FlzProductCatalog::validate($productWithCreds), UnexpectedValueException::class, 'Produkt mit Zugangsdaten in Website-URL muss abgelehnt werden.');
+assertSameValue(true, str_contains($exception->getMessage(), 'Zugangsdaten'), 'Exception-Message muss "Zugangsdaten" enthalten (Zeile 188).');
 
 // websiteFor() mit ungültiger URL im Katalog Muss Ausnahme bei Lazy-Validierung werfen (analog Zeile 43: ->entries() löst Lazy-Load/Validierung aus)
 $tmpBadWebsite = tempnam(sys_get_temp_dir(), 'catalog');
@@ -216,11 +217,16 @@ $catalogProperty->setValue($credsCatalog, [
 assertThrows(static fn() => $credsCatalog->websiteFor('flzcreds'), InvalidArgumentException::class, 'websiteFor mit Zugangsdaten in URL muss InvalidArgumentException werfen.');
 
 // validate() mit Zugangsdaten in URL (existiert bereits, aber zur Vollständigkeit der Coverage)
-$productWithCredsInValidate = array_merge($product, ['id' => 'flzvalcreds', 'website' => 'https://user:pass@example.com']);
-assertThrows(static fn() => FlzProductCatalog::validate(['version' => 1, 'entries' => [
-    $base['entries'][0],
-    $productWithCredsInValidate,
-]]), UnexpectedValueException::class, 'validate mit Zugangsdaten in URL muss UnexpectedValueException werfen.');
+$productWithCredsInValidate = array_merge($product, ['id' => 'flzvalcreds', 'route' => 'flzvalcreds.page.index', 'website' => 'https://user:pass@example.com']);
+$exception = assertThrows(
+    static fn() => FlzProductCatalog::validate(['version' => 1, 'entries' => [
+        $base['entries'][0],
+        $productWithCredsInValidate,
+    ]]),
+    UnexpectedValueException::class,
+    'validate mit Zugangsdaten in URL muss UnexpectedValueException werfen.'
+);
+assertSameValue(true, str_contains($exception->getMessage(), 'Zugangsdaten'), 'Exception-Message muss "Zugangsdaten" enthalten (Zeile 188).');
 
 echo 'FlzProductCatalogContractTest: OK' . PHP_EOL;
 
