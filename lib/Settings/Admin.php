@@ -13,6 +13,7 @@ use OCP\Util;
 final class Admin implements ISettings {
     public function getForm(): TemplateResponse {
         Util::addScript('orgsuite', 'suite-label-admin');
+        Util::addScript('orgsuite', 'suite-menu-admin');
         Util::addScript('orgsuite', 'external-links-admin');
         Util::addStyle('orgsuite', 'external-links-admin');
         return new TemplateResponse(Application::APP_ID, 'admin');

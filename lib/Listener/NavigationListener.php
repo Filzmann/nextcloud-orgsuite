@@ -6,6 +6,7 @@ namespace OCA\OrgSuite\Listener;
 
 use OCA\OrgSuite\AppInfo\Application;
 use OCA\OrgSuite\Service\SuiteLabelSettingsService;
+use OCA\OrgSuite\Service\SuiteMenuSettingsService;
 use OCA\OrgSuite\Service\SuiteTargetCatalog;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
@@ -29,6 +30,7 @@ final class NavigationListener implements IEventListener {
         private IURLGenerator $url,
         private SuiteTargetCatalog $targets,
         private SuiteLabelSettingsService $labels,
+        private SuiteMenuSettingsService $menu,
     ) {
     }
 
@@ -39,6 +41,10 @@ final class NavigationListener implements IEventListener {
 
         $user = $this->userSession->getUser();
         if ($user === null) {
+            return;
+        }
+
+        if (!$this->menu->menuEnabled()) {
             return;
         }
 
