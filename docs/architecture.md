@@ -8,7 +8,7 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 
 ## Navigation
 
-- FLZ-Ziele stammen aus dem versionierten LocalBase-Produktkatalog; BR-Ziele
+- FLZ-Ziele stammen aus dem app-eigenen versionierten Produktkatalog; BR-Ziele
   verbleiben im festgelegten BR-Vertrag. OrgSuite projiziert beide Quellen in
   einen lokalen Zielkatalog. Die administrierte Menüreihenfolge ordnet diese
   internen Ziele gemeinsam mit externen Links, ohne die bevorzugte
@@ -31,8 +31,8 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 
 ## Administration
 
-Gemeinsame Organisations- und Freigabeverträge werden in LocalBase
-persistiert und über einen Adapter in OrgSuite angezeigt. App-spezifische
+Gemeinsame Organisations- und Freigabeverträge werden in `flz_organization`
+persistiert und im OrgSuite-Adminbereich verlinkt. App-spezifische
 Administration bleibt in der jeweiligen Fachapp. Administrative Requests
 prüfen Nextcloud-Adminstatus und CSRF serverseitig.
 Links und Reihenfolge werden erst nach vollständiger serverseitiger Prüfung
@@ -42,3 +42,20 @@ und Reihenfolge entstehen. Das frühere reine Listenformat bleibt lesbar und
 wird beim nächsten administrativen Speichern in den Snapshot überführt.
 Unbekannte, doppelte, fehlende oder suitefremde Sortierschlüssel werden
 abgewiesen; die Oberfläche kann diese Schutzgrenze nicht ersetzen.
+
+## Datenschutz- und Rechteinventar
+
+Ein `PersonalDataProvider` ist für den aktuellen Umfang nicht anwendbar:
+OrgSuite speichert ausschließlich die instanzweite Navigationskonfiguration
+aus `resources/privacy-processing.json`, keine Benutzerkennungen,
+Mitgliedschaften, persönlichen Einstellungen oder fachlichen Datensätze.
+Der vorhandene `ProcessingMetadataProvider` veröffentlicht diesen statischen
+Konfigurationskatalog ohne personenbezogene Laufzeitdaten.
+
+Ein eigener `PermissionProvider` ist derzeit nicht anwendbar. OrgSuite vergibt
+keine fachlichen Rollen oder Scopes; die Erreichbarkeit einer Zielapp richtet
+sich nach deren nativer kontobezogener App-Aktivierung und deren eigener
+serverseitiger Autorisierung. Die technische OrgSuite-Konfiguration bleibt
+der nativen Nextcloud-Administration vorbehalten. Navigation erteilt keine
+Rechte in Zielapps. Beide Nichtanwendbarkeiten werden bei neuen persönlichen
+Speichern, Akteursrechten oder fachlichen Endpunkten erneut geprüft.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Nichtanwendbarkeit eigener PersonalData- und PermissionProvider für den
+  aktuellen Navigations-/Konfigurationsumfang im Architekturvertrag begründet;
+  vorhandener Processing-Katalog bleibt die Quelle der statischen Metadaten.
+
+- Dokumentation und Katalogkommentar auf den app-eigenen Produktkatalog,
+  die eigenständige Organisationsverwaltung und den geltenden Akut-Bundlevertrag
+  nach dem LocalBase-Rückbau berichtigt.
+
 - Unreleased: BR-Menü um „Sprechstunden“ (brsprechstundenbuch) ergänzt (`SuiteTargetCatalog::BR_TARGETS`); SuiteTargetCatalogTest und l10n-Kataloge angepasst.
 
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php`.

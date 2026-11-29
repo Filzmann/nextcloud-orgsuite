@@ -21,20 +21,19 @@ OrgSuite stellt genau zwei Haupteinstiege im Nextcloud-Appmenue bereit:
 
 - `FLZ` fuer Filzmann Kalender, Assistenzplanung, Filzmann Urlaubsplanung,
   Filzmann Raumplaner, FLZ Recruitment, den BQ-Planer, die
-  Akutschichtvermittlung und die Kapazitätsmeldungen. BQ-Planer und Akutschichtvermittlung bleiben bis
-  zur jeweiligen Release-Reife durch ihre Katalogflags aus
-  Auslieferungsbundles ausgeschlossen. Kapazitätsmeldungen ist eine neue App ohne
-  LocalBase-Abhängigkeit und wird daher als explizites FLZ-Ziel in
-  `SuiteTargetCatalog::FLZ_EXTRA_TARGETS` geführt, nicht über den LocalBase-Katalog.
+  Akutschichtvermittlung und die Kapazitätsmeldungen. Der BQ-Planer bleibt bis zur Release-Reife durch seine Katalogflags aus
+  Auslieferungsbundles ausgeschlossen; Akut gehört zum Suite-/Produktvertrag.
+  Kapazitätsmeldungen wird als zusätzliches Navigationsziel außerhalb des
+  Produktbundle-Katalogs in `SuiteTargetCatalog::FLZ_EXTRA_TARGETS` geführt.
 - `BR` fuer BRTop und BR-Stunden. Die eigenständige Berechtigungsmatrix
   gehört zum Portfolio IKT/Datenschutz und ist kein OrgSuite-Ziel.
 
-Die Fachapps bleiben eigenständige Repositories, Datenmodelle und Berechtigungsräume. OrgSuite besitzt keine Fachdaten und erweitert keine fachlichen Rechte. Zielapps erzwingen ihre Berechtigungen weiterhin serverseitig. OrgSuite stellt ab zwei FLZ-Fachprodukten ausschließlich Navigation, gemeinsame Assets und den Nextcloud-Adminadapter für in LocalBase persistierte Organisations- und Freigabeverträge bereit. Einstellungen, die nur eine Fachapp betreffen, erhalten einen eigenen Adminabschnitt in dieser Fachapp.
+Die Fachapps bleiben eigenständige Repositories, Datenmodelle und Berechtigungsräume. OrgSuite besitzt keine Fachdaten und erweitert keine fachlichen Rechte. Zielapps erzwingen ihre Berechtigungen weiterhin serverseitig. OrgSuite stellt ab zwei FLZ-Fachprodukten Navigation, gemeinsame Assets und einen Verweis auf die eigenständige Administration von `flz_organization` bereit. Einstellungen, die nur eine Fachapp betreffen, erhalten einen eigenen Adminabschnitt in dieser Fachapp.
 
 ## Navigationsvertrag
 
 - Die Haupteinstiege werden dynamisch registriert und nur angezeigt, wenn mindestens eine Zielapp fuer die angemeldete Person aktiviert ist.
-- `FLZ` leitet bevorzugt zum Filzmann Kalender weiter, `BR` bevorzugt zu BRTop. Ist das bevorzugte Ziel nicht aktiviert, wird die erste aktivierte Fachapp der Suite verwendet. FLZ-Ziele und ihre Reihenfolge stammen aus dem versionierten LocalBase-Produktkatalog.
+- `FLZ` leitet bevorzugt zum Filzmann Kalender weiter, `BR` bevorzugt zu BRTop. Ist das bevorzugte Ziel nicht aktiviert, wird die erste aktivierte Fachapp der Suite verwendet. FLZ-Ziele und ihre Reihenfolge stammen aus dem app-eigenen versionierten Produktkatalog.
 - OrgSuite lädt `js/suite-navigation.js` und `css/suite-navigation.css` zentral über `BeforeTemplateRenderedEvent`. Fachapps stellen nur einen wirkungslosen Host mit `data-orgsuite`, `data-suite` und `data-current-app` bereit und besitzen dadurch keine harte Asset-Abhängigkeit.
 - Die Menuestruktur wird ausschliesslich hier gepflegt. Fachapps duplizieren keine Linklisten oder Menuelogik.
 - OrgSuite führt weder die historische noch die aktuelle App-ID der
@@ -61,7 +60,7 @@ Die Fachapps bleiben eigenständige Repositories, Datenmodelle und Berechtigungs
 - Dieses Verzeichnis ist ein eigenstaendiges Git-Repository.
 - Diese Datei und lokal referenzierte Skills bilden bei einem direkten Start in diesem Repository die vollständige Repository-Steuerung.
 - Fuer Git-, Sandbox-, DDEV-/`occ`-Sicherheit, Verifikation und Learning Candidates gilt der lokal mitgefuehrte Skill `work-in-nextcloud-app`; die folgenden OrgSuite-Regeln und Pruefungen ergaenzen ihn.
-- Keine Fachdaten in diese App verschieben. Organisationsdefinitionen und Freigaben werden hier administriert, ihre Persistenz und ihr gemeinsamer Vertrag bleiben jedoch in LocalBase; die Fachapps lesen und erzwingen ihre Rechte weiterhin selbst.
+- Keine Fachdaten in diese App verschieben. Organisationsdefinitionen und organisationsweite Freigaben werden in `flz_organization` administriert und persistiert; die Fachapps lesen und erzwingen ihre Rechte weiterhin selbst.
 
 ## Architektur und UI
 
@@ -71,8 +70,8 @@ Die Fachapps bleiben eigenständige Repositories, Datenmodelle und Berechtigungs
 - Das Menue bleibt kompakt, darf umbrechen und darf den Scrollvertrag der einbettenden App nicht veraendern.
 - Das Quermenü bleibt innerhalb des jeweiligen App-Scrollcontainers am oberen Rand sticky sichtbar und besitzt dafür einen deckenden Nextcloud-Hintergrund. Es verändert keine globalen Nextcloud-Container.
 - Keine globalen Nextcloud- oder `body`-Selektoren ueberschreiben.
-- App-übergreifende Organisations- und Freigabeeinstellungen werden über einen LocalBase-`ISettings`-Adapter im OrgSuite-Adminabschnitt angezeigt. Controller, Assets und Persistenz bleiben in LocalBase. App-spezifische Administration bleibt im Adminabschnitt der Fachapp; normale App-Einstellungen sind persönliche Einstellungen des eingeloggten Kontos.
-- Die im LocalBase-Organigramm global gespeicherte Links-rechts-Anordnung ist ausschließlich visuell. OrgSuite darf daraus weder fachliche Rollen-/Bereichsreihenfolgen noch Kalender- oder Berechtigungswirkung ableiten.
+- Der OrgSuite-Adminabschnitt verlinkt auf die eigenständige `flz_organization`-Administration. Deren Controller, Assets und Persistenz bleiben dort. App-spezifische Administration bleibt im Adminabschnitt der Fachapp; normale App-Einstellungen sind persönliche Einstellungen des eingeloggten Kontos.
+- Die in `flz_organization` global gespeicherte Links-rechts-Anordnung ist ausschließlich visuell. OrgSuite darf daraus weder fachliche Rollen-/Bereichsreihenfolgen noch Kalender- oder Berechtigungswirkung ableiten.
 - Administrative API-Endpunkte verzichten auf `NoAdminRequired`, prüfen die aktive Sitzung zusätzlich explizit auf Nextcloud-Adminrechte und behalten den CSRF-Schutz für Schreibzugriffe bei.
 - Ausschließlich lokal erzeugte Testkonten erhalten initial ihr
   Benutzerkürzel als Passwort. Diese Testvorgabe gilt nie für Staging,
