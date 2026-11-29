@@ -6,19 +6,22 @@ Gemeinsame Filzmann-/BR-Navigation und Nextcloud-Adminoberfläche für organisat
 
 - Nextcloud 33 bis 35
 - PHP 8.3 oder neuer innerhalb des von Nextcloud 33 bis 35 unterstützten Bereichs
-- Laufzeitbasis: `localbase`
+- Produktkatalog und Navigation liegen app-lokal; Organisation liefert `flz_organization` über seinen öffentlichen V1-Vertrag.
 - App-ID und Installationsordner: `orgsuite`
 
 ## Installation
 
 OrgSuite ist mitgelieferte Infrastruktur und kein separates FLZ-Fachprodukt. Der Produktinstaller aktiviert sie automatisch ab zwei aktiven FLZ-Fachprodukten. Bei einer Einzelinstallation bleibt sie deaktiviert; die Fachapp besitzt dann ihren eigenen Einstieg und Adminabschnitt.
 
-Der FLZ-Produktkatalog enthält außerdem den BQ-Planer und die
-Akutschichtvermittlung als navigierbare Entwicklungsprodukte. Ihre derzeit
-deaktivierten Bundle-Flags nehmen sie noch nicht in die aktuellen
-Release-Artefakte auf.
+Der app-eigene FLZ-Produktkatalog führt den BQ-Planer als navigierbares
+Entwicklungsprodukt mit deaktivierten Bundle-Flags. Die Akutschichtvermittlung
+ist für Full-Suite- und Einzelproduktbundles vorgesehen; eine konkrete
+Auslieferung benötigt weiterhin das grüne Delivery-Gate.
 
-Nach der Aktivierung werden Organisationsdefinition und Freigaben im Nextcloud-Adminbereich der OrgSuite gepflegt. Persistenz, geschützte Admin-API und Organisationseditor liegen in LocalBase.
+Die OrgSuite-Administration verlinkt auf die eigenständige Administration von
+`flz_organization`. Dort liegen Organisationspersistenz, geschützte Admin-API
+und Organisationseditor. OrgSuite verwaltet seine Menübezeichnung und
+externen Links selbst.
 
 Im selben Adminabschnitt können Nextcloud-Admins zusätzliche externe
 HTTPS-Links für das FLZ- und BR-Menü anlegen, aktivieren und entfernen. Sie

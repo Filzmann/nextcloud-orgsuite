@@ -18,8 +18,8 @@ final class SuiteTargetCatalog {
     ];
 
     /**
-     * Explizite FLZ-Ziele für Apps, die kein LocalBase nutzen dürfen (Umstellung auf
-     * flz_shared/flz_organization) und deshalb nicht katalogisiert sein können.
+     * Zusätzliche FLZ-Navigationsziele außerhalb des Produktbundle-Katalogs.
+     * Ihre Sichtbarkeit ändert weder Bundle-Zugehörigkeit noch Fachrechte.
      * @var list<array{app:string,route:string,label:string}>
      */
     private const FLZ_EXTRA_TARGETS = [
