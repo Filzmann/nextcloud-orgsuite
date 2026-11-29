@@ -6,6 +6,7 @@ namespace OCA\OrgSuite\Listener;
 
 use OCA\OrgSuite\Service\ExternalLinkSettingsService;
 use OCA\OrgSuite\Service\SuiteLabelSettingsService;
+use OCA\OrgSuite\Service\SuiteMenuSettingsService;
 use OCA\OrgSuite\Service\SuiteTargetCatalog;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -31,12 +32,17 @@ final class SuiteAssetsListener implements IEventListener {
         private IInitialState $initialState,
         private ExternalLinkSettingsService $externalLinks,
         private SuiteLabelSettingsService $labels,
+        private SuiteMenuSettingsService $menu,
         private IL10N $l10n,
     ) {
     }
 
     public function handle(Event $event): void {
         if (!$event instanceof BeforeTemplateRenderedEvent) {
+            return;
+        }
+
+        if (!$this->menu->menuEnabled()) {
             return;
         }
 
