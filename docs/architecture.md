@@ -37,9 +37,10 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
   Default `1` (aktuelles Verhalten = Menü an), und ist ausschließlich im
   OrgSuite-Adminbereich mit CSRF-Schutz und serverseitiger Validierung sowie
   explizitem Nextcloud-Admincheck änderbar.
-- OrgSuite registriert die FLZ/BR-Hauptnavigationseinträge nur, wenn
-  `menu_enabled` `1` ist. Der Schalter steuert ausschließlich die Navigation;
-  er erteilt keine Rechte (Deny by default bleibt in den Fachapps serverseitig).
+- OrgSuite registriert die FLZ/BR-Hauptnavigationseinträge und das horizontale
+  Quermenü (TOP BAR) innerhalb der Apps nur, wenn `menu_enabled` `1` ist. Der
+  Schalter steuert ausschließlich die Navigation; er erteilt keine Rechte
+  (Deny by default bleibt in den Fachapps serverseitig).
 - OrgSuite stellt die Capabilityklasse `OCA\OrgSuite\Capability\SuiteMenuCapability`
   (Marker-Interface `OCP\Capabilities\ICapability`) bereit und registriert sie in
   `Application::register()` via `registerCapability()`. Sie meldet

@@ -25,6 +25,7 @@ namespace {
     use OCA\OrgSuite\Listener\SuiteAssetsListener;
     use OCA\OrgSuite\Service\ExternalLinkSettingsService;
     use OCA\OrgSuite\Service\SuiteLabelSettingsService;
+    use OCA\OrgSuite\Service\SuiteMenuSettingsService;
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use OCP\IAppConfig;
     use OCP\App\IAppManager;
@@ -65,7 +66,8 @@ namespace {
         ['id' => 'inactive', 'suite' => 'flz', 'label' => 'Inaktiv', 'url' => 'https://inactive.example.test', 'active' => false, 'openMode' => 'new'],
     ], $order, $targets->keysBySuite());
 
-    $listener = new SuiteAssetsListener($targets, $apps, $session, $url, $initialState, $links, $labels, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $menu = new SuiteMenuSettingsService($config);
+    $listener = new SuiteAssetsListener($targets, $apps, $session, $url, $initialState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $listener->handle(new Event());
     if (Util::$scripts !== [] || Util::$styles !== [] || $initialState->states !== []) throw new RuntimeException('Fremdes Event lädt Suite-Assets.');
     $listener->handle(new BeforeTemplateRenderedEvent());
@@ -96,7 +98,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    (new SuiteAssetsListener($targets, $apps, $loggedOut, $url, $anonymousState, $links, $labels, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($targets, $apps, $loggedOut, $url, $anonymousState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
     if (($anonymousState->states['suite-navigation'] ?? null) !== []) {
         throw new RuntimeException('Anonyme Sitzung erhält unerwartete Suite-Menüdaten.');
     }
@@ -106,9 +108,68 @@ namespace {
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
     $missingCatalog = new SuiteTargetCatalog(new FlzProductCatalog(__DIR__ . '/missing-catalog.json'), new \OCA\OrgSuite\Tests\Support\FakeL10N());
-    (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
     if (array_column($missingState->states['suite-navigation']['flz']['items'] ?? [], 'app') !== ['orgsuite-external-flz-docs']) {
         throw new RuntimeException('Fehlender Katalog erzeugt andere als die unabhängig validierten externen FLZ-Menüdaten.');
+    }
+
+    // menu_enabled switch tests
+
+    // Test menu_enabled=0: No assets should be loaded
+    $config->setValueString('orgsuite', 'menu_enabled', '0');
+    Util::$scripts = [];
+    Util::$styles = [];
+    $disabledState = new class implements IInitialState {
+        public array $states = [];
+        public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
+    };
+    $disabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $disabledState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $disabledListener->handle(new BeforeTemplateRenderedEvent());
+    if (Util::$scripts !== [] || Util::$styles !== []) {
+        throw new RuntimeException('menu_enabled=0 darf keine Suite-Assets (Script/Style) registrieren.');
+    }
+    if ($disabledState->states !== []) {
+        throw new RuntimeException('menu_enabled=0 darf keinen InitialState registrieren.');
+    }
+
+    // Test menu_enabled=1: Assets should be loaded
+    $config->setValueString('orgsuite', 'menu_enabled', '1');
+    Util::$scripts = [];
+    Util::$styles = [];
+    $enabledState = new class implements IInitialState {
+        public array $states = [];
+        public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
+    };
+    $enabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $enabledState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $enabledListener->handle(new BeforeTemplateRenderedEvent());
+    if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
+        throw new RuntimeException('menu_enabled=1 muss Suite-Script registrieren.');
+    }
+    if (Util::$styles !== [['orgsuite', 'suite-navigation']]) {
+        throw new RuntimeException('menu_enabled=1 muss Suite-Style registrieren.');
+    }
+    if (!isset($enabledState->states['suite-navigation'])) {
+        throw new RuntimeException('menu_enabled=1 muss InitialState suite-navigation registrieren.');
+    }
+
+    // Test default (no saved value): Assets should be loaded
+    $config->setValueString('orgsuite', 'menu_enabled', '');
+    Util::$scripts = [];
+    Util::$styles = [];
+    $defaultState = new class implements IInitialState {
+        public array $states = [];
+        public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
+    };
+    $defaultListener = new SuiteAssetsListener($targets, $apps, $session, $url, $defaultState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $defaultListener->handle(new BeforeTemplateRenderedEvent());
+    if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
+        throw new RuntimeException('Default menu_enabled muss Suite-Script registrieren.');
+    }
+    if (Util::$styles !== [['orgsuite', 'suite-navigation']]) {
+        throw new RuntimeException('Default menu_enabled muss Suite-Style registrieren.');
+    }
+    if (!isset($defaultState->states['suite-navigation'])) {
+        throw new RuntimeException('Default menu_enabled muss InitialState suite-navigation registrieren.');
     }
 
     echo "OrgSuite assets listener execution tests passed\n";
