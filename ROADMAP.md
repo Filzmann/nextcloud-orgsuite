@@ -48,7 +48,7 @@ Fallback, Platzhalter und Escaping werden app-lokal geprüft.
 
 ## Entscheidungen
 
-### 2026-12-19 – Monetarisierungsstrategie und Vendor-Hub (flzroom-compatibel)
+### 2026-11-29 – Monetarisierungsstrategie und Vendor-Hub (flzroom-compatibel)
 
 Entscheidung (Simon): Der Nextcloud App Store dient ausschließlich als
 Distributionskanal (gratis, AGPL). Monetarisierung erfolgt über Dienstleistungen
