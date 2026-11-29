@@ -58,11 +58,11 @@
       "website": "https://simonbeyer.de/filzmann/"
     },
     {
-      "id": "flzroom",
+      "id": "flzrooms",
       "kind": "product",
       "suite": "flz",
       "order": 83,
-      "route": "flzroom.page.index",
+      "route": "flzrooms.page.index",
       "productLabel": "Filzmann Raumplaner",
       "navigationLabel": "Räume",
       "standalone": true,

@@ -10,12 +10,12 @@ namespace {
 $catalog = new FlzProductCatalog();
 assertSameValue(1, $catalog->version(), 'Katalogversion muss 1 sein.');
 assertSameValue(
-    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzroom', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
+    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
     array_column($catalog->entries(), 'id'),
     'Katalogeinträge müssen vollständig geladen werden.'
 );
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzroom', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
     array_column($catalog->products(), 'id'),
     'Produktliste muss nach Katalogreihenfolge sortiert sein.'
 );
@@ -25,13 +25,13 @@ assertSameValue(
     'Alle FLZ-Produkte müssen menüfähig sein.'
 );
 assertSameValue(
-    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzroom', 'flzrecruitment', 'flz_akut'],
+    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut'],
     $catalog->fullSuiteAppIds(),
     'Full-Suite-Liste muss Infrastruktur zuerst und flzbqplanung ausgeschlossen führen.'
 );
 assertSameValue(['orgsuite', 'flzrecruitment'], $catalog->productBundleAppIds('flzrecruitment'), 'Produktbundle muss Infrastruktur plus Produkt enthalten.');
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzroom', 'flzrecruitment', 'flz_akut'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut'],
     array_column($catalog->bundleProducts(), 'id'),
     'Produktbundle-Liste muss alle freigegebenen Produkte enthalten.'
 );

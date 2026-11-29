@@ -40,7 +40,7 @@ foreach ([$listener, $controller] as $consumer) {
 foreach (['FlzProductCatalog', "menuProducts('flz')"] as $catalogContract) {
     if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("FLZ-Produktkatalog fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
 }
-foreach (['flzcalendar', 'flzplaner', 'flzurlaub', 'flzroom', 'flzrecruitment'] as $appId) {
+foreach (['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment'] as $appId) {
     if (str_contains($listener, "'{$appId}'") || str_contains($controller, "'app' => '{$appId}'")) {
         throw new RuntimeException("FLZ-Produkt bleibt außerhalb des Katalogs festgeschrieben: {$appId}");
     }
