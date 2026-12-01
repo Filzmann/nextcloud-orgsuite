@@ -44,13 +44,19 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 - OrgSuite stellt die Capabilityklasse `OCA\OrgSuite\Capability\SuiteMenuCapability`
   (Marker-Interface `OCP\Capabilities\ICapability`) bereit und registriert sie in
   `Application::register()` via `registerCapability()`. Sie meldet
-  `['orgsuite' => ['menu_enabled' => bool]]`.
-- Consumer-Regel (Fachapps): Eine Fachapp registriert ihre eigene Hauptnavigation,
-  wenn orgsuite nicht aktiviert ist ODER die Capability `SuiteMenuCapability`
-  `menu_enabled === false` meldet. Fehlt die Capability (alte OrgSuite-Version),
-  bleibt das bisherige Verhalten bestehen (kein eigener Eintrag). Die
+  `['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>}]]`.
+  `menu_apps` listet die App-IDs aller Katalog-Menüziele je Suite (additiv, instanzweit;
+  die pro-Nutzer-Sichtbarkeit filtert jede App weiterhin selbst über die App-Aktivierung).
+- Consumer-Regel (Fachapps, verbindlich seit 2026-12-01, Learning-Candidate-Entscheidung
+  Simon): Eine Fachapp registriert ihre eigene Hauptnavigation, wenn orgsuite nicht
+  aktiviert ist ODER die Capability `menu_enabled === false` meldet ODER `menu_apps`
+  für die eigene Suite vorhanden ist und die eigene App-ID darin fehlt. Dadurch
+  verschwindet ein Menüziel nach Umbenennungen/Kataloglücken nicht still, sondern die
+  Fachapp meldet sich selbst. Fehlt `menu_apps` (alte OrgSuite-Version), bleibt das
+  bisherige Verhalten bestehen (kein eigener Eintrag bei aktivierter OrgSuite). Die
   Capability-Abfrage erfolgt defensiv per try/catch; ein Fehler (z. B. Capability
-  fehlt) wird wie "Capability fehlt" behandelt.
+  fehlt) wird wie "Capability fehlt" behandelt. Umgesetzt in `flzrooms`
+  (`StandaloneNavigationListener`, Tests `tests/StandaloneNavigationListenerTest.php`).
 
 ## Administration
 

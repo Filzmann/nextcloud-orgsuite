@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- SuiteMenuCapability veröffentlicht zusätzlich `menu_apps` (App-IDs der Katalog-Menüziele
+  je Suite); neuer verbindlicher Consumer-Fallback: Fachapps registrieren ihre eigene
+  Hauptnavigation, wenn `menu_enabled === false` ODER die eigene App-ID nicht in `menu_apps`
+  ihrer Suite steht. Vertrag in `docs/architecture.md`, Tests `tests/SuiteMenuCapabilityTest.php`.
+
 - Suite-Menü-Schalter: Admin-Toggle `menu_enabled` (AppConfig `orgsuite`, Werte
   `1`/`0`, Default `1`) im OrgSuite-Adminbereich; FLZ/BR-Hauptnavigation und das
   horizontale Quermenü (TOP BAR) innerhalb der Apps werden nur bei `1` registriert.
