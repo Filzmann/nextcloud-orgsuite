@@ -67,7 +67,7 @@ namespace {
     ], $order, $targets->keysBySuite());
 
     $menu = new SuiteMenuSettingsService($config);
-    $listener = new SuiteAssetsListener($targets, $apps, $session, $url, $initialState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $listener = new SuiteAssetsListener($targets, $apps, $session, $url, $initialState, $links, $labels, $menu);
     $listener->handle(new Event());
     if (Util::$scripts !== [] || Util::$styles !== [] || $initialState->states !== []) throw new RuntimeException('Fremdes Event lädt Suite-Assets.');
     $listener->handle(new BeforeTemplateRenderedEvent());
@@ -77,6 +77,9 @@ namespace {
     $navigation = $initialState->states['suite-navigation'] ?? [];
     if (($navigation['flz']['label'] ?? null) !== 'FLZ Demo-Anwendungen') {
         throw new RuntimeException('Die konfigurierte FLZ-Menübezeichnung fehlt.');
+    }
+    if (($navigation['br']['label'] ?? null) !== 'BR-Anwendungen') {
+        throw new RuntimeException('Die BR-Standard-Menübezeichnung fehlt.');
     }
     if (array_column($navigation['flz']['items'] ?? [], 'app') !== ['orgsuite-external-flz-docs', 'flzplaner', 'flzrecruitment']) {
         throw new RuntimeException('FLZ-Menüdaten sind nicht katalogisiert oder nicht auf aktivierte Apps begrenzt.');
@@ -98,7 +101,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    (new SuiteAssetsListener($targets, $apps, $loggedOut, $url, $anonymousState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($targets, $apps, $loggedOut, $url, $anonymousState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (($anonymousState->states['suite-navigation'] ?? null) !== []) {
         throw new RuntimeException('Anonyme Sitzung erhält unerwartete Suite-Menüdaten.');
     }
@@ -108,7 +111,7 @@ namespace {
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
     $missingCatalog = new SuiteTargetCatalog(new FlzProductCatalog(__DIR__ . '/missing-catalog.json'), new \OCA\OrgSuite\Tests\Support\FakeL10N());
-    (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (array_column($missingState->states['suite-navigation']['flz']['items'] ?? [], 'app') !== ['orgsuite-external-flz-docs']) {
         throw new RuntimeException('Fehlender Katalog erzeugt andere als die unabhängig validierten externen FLZ-Menüdaten.');
     }
@@ -123,7 +126,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $disabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $disabledState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $disabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $disabledState, $links, $labels, $menu);
     $disabledListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [] || Util::$styles !== []) {
         throw new RuntimeException('menu_enabled=0 darf keine Suite-Assets (Script/Style) registrieren.');
@@ -140,7 +143,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $enabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $enabledState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $enabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $enabledState, $links, $labels, $menu);
     $enabledListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
         throw new RuntimeException('menu_enabled=1 muss Suite-Script registrieren.');
@@ -160,7 +163,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $defaultListener = new SuiteAssetsListener($targets, $apps, $session, $url, $defaultState, $links, $labels, $menu, new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $defaultListener = new SuiteAssetsListener($targets, $apps, $session, $url, $defaultState, $links, $labels, $menu);
     $defaultListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
         throw new RuntimeException('Default menu_enabled muss Suite-Script registrieren.');
@@ -170,6 +173,17 @@ namespace {
     }
     if (!isset($defaultState->states['suite-navigation'])) {
         throw new RuntimeException('Default menu_enabled muss InitialState suite-navigation registrieren.');
+    }
+
+    // Gremien-Öffnung: eine konfigurierte BR-Bezeichnung benennt das BR-Quermenü.
+    $labels->saveBrLabel('Personalrat');
+    $gremiumState = new class implements IInitialState {
+        public array $states = [];
+        public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
+    };
+    (new SuiteAssetsListener($targets, $apps, $session, $url, $gremiumState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    if (($gremiumState->states['suite-navigation']['br']['label'] ?? null) !== 'Personalrat-Anwendungen') {
+        throw new RuntimeException('Die konfigurierte BR-Menübezeichnung fehlt im BR-Quermenü.');
     }
 
     echo "OrgSuite assets listener execution tests passed\n";

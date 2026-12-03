@@ -32,35 +32,47 @@
         heading.id = 'orgsuite-label-heading';
         heading.textContent = translate('orgsuite', 'Suite-Menü');
         const description = document.createElement('p');
-        description.textContent = translate('orgsuite', 'Diese Bezeichnung erscheint im Nextcloud-Appmenü und benennt das gemeinsame FLZ-Quermenü.');
+        description.textContent = translate('orgsuite', 'Die Bezeichnungen erscheinen im Nextcloud-Appmenü, benennen die gemeinsamen Quermenüs und liefern die Buchstaben-Monogramme der App-Icons (z. B. Ambulante Dienste als AD). Ohne individuelle Bezeichnung bleiben die Icons FLZ bzw. BR.');
         const notice = document.createElement('p');
         notice.className = 'orgsuite-label-notice';
         notice.setAttribute('role', 'status');
         notice.setAttribute('aria-live', 'polite');
         const form = document.createElement('form');
-        const label = document.createElement('label');
-        const caption = document.createElement('span');
-        caption.textContent = translate('orgsuite', 'FLZ-Menübezeichnung');
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.name = 'flzLabel';
-        input.required = true;
-        input.maxLength = 40;
+        const buildField = (name, captionText) => {
+            const label = document.createElement('label');
+            const caption = document.createElement('span');
+            caption.textContent = translate('orgsuite', captionText);
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = name;
+            input.required = true;
+            input.maxLength = 40;
+            label.append(caption, input);
+            return {label, input};
+        };
+        const flzField = buildField('flzLabel', 'FLZ-Menübezeichnung');
+        const brField = buildField('brLabel', 'BR-Menübezeichnung (Gremien)');
         const save = document.createElement('button');
         save.type = 'submit';
         save.className = 'primary';
         save.textContent = translate('orgsuite', 'Menübezeichnung speichern');
-        label.append(caption, input);
-        form.append(label, save);
+        form.append(flzField.label, brField.label, save);
         section.append(heading, description, notice, form);
         root.append(section);
+
+        let flzAvailable = true;
+        let brAvailable = true;
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
             save.disabled = true;
             try {
-                const data = await request({method: 'POST', body: JSON.stringify({flzLabel: input.value.trim()})});
-                input.value = typeof data.flzLabel === 'string' ? data.flzLabel : input.value;
+                const body = {};
+                if (flzAvailable) body.flzLabel = flzField.input.value.trim();
+                if (brAvailable) body.brLabel = brField.input.value.trim();
+                const data = await request({method: 'POST', body: JSON.stringify(body)});
+                flzField.input.value = typeof data.flzLabel === 'string' ? data.flzLabel : flzField.input.value;
+                brField.input.value = typeof data.brLabel === 'string' ? data.brLabel : brField.input.value;
                 notice.textContent = translate('orgsuite', 'Menübezeichnung gespeichert.');
             } catch (error) {
                 notice.textContent = error instanceof Error ? error.message : translate('orgsuite', 'Menübezeichnung konnte nicht gespeichert werden.');
@@ -70,10 +82,20 @@
         });
 
         request().then(data => {
-            input.value = typeof data.flzLabel === 'string' ? data.flzLabel : '';
+            flzField.input.value = typeof data.flzLabel === 'string' ? data.flzLabel : '';
+            brField.input.value = typeof data.brLabel === 'string' ? data.brLabel : '';
+            const suites = data.suites || {};
+            flzAvailable = !suites.flz || suites.flz.available !== false;
+            brAvailable = !suites.br || suites.br.available !== false;
+            // Suite-Einstellungen sind nur sichtbar, wenn Apps der Suite installiert sind.
+            flzField.label.hidden = !flzAvailable;
+            brField.label.hidden = !brAvailable;
+            flzField.input.disabled = !flzAvailable;
+            brField.input.disabled = !brAvailable;
         }).catch(() => {
             notice.textContent = translate('orgsuite', 'Menübezeichnung konnte nicht geladen werden.');
-            input.disabled = true;
+            flzField.input.disabled = true;
+            brField.input.disabled = true;
             save.disabled = true;
         });
     }

@@ -30,6 +30,14 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 - Betroffene Fachapps, bevorzugtes Fallback-Ziel und Standalone-Verhalten.
 - Serverseitige Zielberechtigungen, Tastaturbedienung und Contract-Tests jeder neuen Navigation oder Adminintegration.
+- **BR-Suite für andere Gremien öffnen (umgesetzt auf Label-/Icon-Ebene, Produktentscheidungen offen):**
+  Die BR-Menübezeichnung (`br_menu_label`, Default „BR“) ist wie die FLZ-Bezeichnung im
+  Adminbereich konfigurierbar; Navigation, Quermenü und App-Icon folgen der Bezeichnung
+  (Monogramm, Fallback „BR“), alternativ kann pro Suite ein eigenes Icon hochgeladen werden.
+  Suite-Einstellungen (Bezeichnung + Icon) sind nur sichtbar, wenn mindestens eine
+  Katalog-App der Suite installiert ist (`SuiteAvailabilityService`). Offen bleibt die
+  fachliche Produktfrage, welche Gremien die BR-Suite künftig abbildet und ob dafür eigene
+  Zielkataloge nötig sind — dafür braucht es einen eigenen Auftrag pro betroffenem Repository.
 
 ## Bewusst zurückgestellt – niedrigste Priorität
 

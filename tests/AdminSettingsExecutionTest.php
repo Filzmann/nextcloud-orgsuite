@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 namespace OCP {
-    interface IURLGenerator { public function imagePath(string $appName, string $file): string; }
+    interface IURLGenerator { public function imagePath(string $appName, string $file): string; public function linkToRoute(string $routeName, array $arguments = []): string; }
     final class Util {
         public static array $scripts = [];
         public static array $styles = [];
@@ -32,7 +32,7 @@ namespace {
     if ($form->appName !== 'orgsuite' || $form->templateName !== 'admin') {
         throw new RuntimeException('OrgSuite rendert nicht das eigene Admin-Template.');
     }
-    if (Util::$scripts !== [['orgsuite', 'suite-label-admin'], ['orgsuite', 'suite-menu-admin'], ['orgsuite', 'external-links-admin']] || Util::$styles !== [['orgsuite', 'external-links-admin']]) {
+    if (Util::$scripts !== [['orgsuite', 'suite-label-admin'], ['orgsuite', 'suite-icon-admin'], ['orgsuite', 'suite-menu-admin'], ['orgsuite', 'external-links-admin']] || Util::$styles !== [['orgsuite', 'external-links-admin']]) {
         throw new RuntimeException('OrgSuite lädt die Adminassets nicht vollständig.');
     }
     if ((new Admin())->getSection() !== 'orgsuite' || (new Admin())->getPriority() !== 20) {
@@ -41,9 +41,10 @@ namespace {
 
     $url = new class implements IURLGenerator {
         public function imagePath(string $appName, string $file): string { return "$appName/$file"; }
+        public function linkToRoute(string $routeName, array $arguments = []): string { return 'route:' . $routeName . (isset($arguments['suite']) ? '/' . $arguments['suite'] : ''); }
     };
     $section = new AdminSection($url, new \OCA\OrgSuite\Tests\Support\FakeL10N());
-    if ($section->getID() !== 'orgsuite' || $section->getName() !== 'Filzmann Hub' || $section->getPriority() !== 60 || $section->getIcon() !== 'orgsuite/flz.svg') {
+    if ($section->getID() !== 'orgsuite' || $section->getName() !== 'Filzmann Hub' || $section->getPriority() !== 60 || $section->getIcon() !== 'route:orgsuite.icon.show/flz') {
         throw new RuntimeException('OrgSuite-Adminabschnitt besitzt falsche Metadaten.');
     }
 

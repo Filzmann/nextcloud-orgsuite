@@ -8,10 +8,11 @@ for (const contract of [
     "OC.generateUrl('/apps/orgsuite/api/admin/suite-label')", "document.createElement('section')",
     "document.createElement('form')", "document.createElement('label')", "document.createElement('input')",
     "document.createElement('button')", "'requesttoken': window.OC.requestToken", "method: 'POST'", 'aria-live',
+    "'flzLabel'", "'brLabel'", 'if (flzAvailable) body.flzLabel = flzField.input.value.trim();', 'if (brAvailable) body.brLabel = brField.input.value.trim();',
 ]) {
     if (!source.includes(contract)) throw new Error(`Suite-Bezeichnungs-Adminvertrag fehlt: ${contract}`);
 }
-if (source.includes('.innerHTML')) throw new Error('Die Suite-Bezeichnung darf nicht per innerHTML ausgegeben werden.');
+if (source.includes('.innerHTML')) throw new Error('Die Suite-Bezeichnungen dürfen nicht per innerHTML ausgegeben werden.');
 
 class FakeElement {
     constructor(tagName) {
@@ -28,7 +29,15 @@ class FakeElement {
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const response = (data, ok = true, status = 200) => ({ok, status, json: async () => data});
-const createRuntime = ({responses = [response({flzLabel: 'Filzmann'})], readyState = 'complete'} = {}) => {
+const defaultSettings = {
+    flzLabel: 'Filzmann',
+    brLabel: 'BR',
+    suites: {
+        flz: {available: true, customIcon: false, iconUrl: '/apps/orgsuite/icon/flz.svg'},
+        br: {available: true, customIcon: false, iconUrl: '/apps/orgsuite/icon/br.svg'},
+    },
+};
+const createRuntime = ({responses = [response(defaultSettings)], readyState = 'complete'} = {}) => {
     const root = new FakeElement('main');
     const documentListeners = new Map();
     const requests = [];
@@ -61,20 +70,26 @@ await tick();
 const section = runtime.root.children[0];
 const notice = section.children[2];
 const form = section.children[3];
-const input = form.children[0].children[1];
-const save = form.children[1];
-if (input.value !== 'Filzmann' || input.maxLength !== 40 || save.disabled) {
-    throw new Error('Die vorhandene Suite-Bezeichnung wird nicht als bedienbarer Ausgangszustand geladen.');
+const flzInput = form.children[0].children[1];
+const brInput = form.children[1].children[1];
+const save = form.children[2];
+if (flzInput.value !== 'Filzmann' || brInput.value !== 'BR' || flzInput.maxLength !== 40 || brInput.maxLength !== 40 || save.disabled) {
+    throw new Error('Die vorhandenen Suite-Bezeichnungen werden nicht als bedienbarer Ausgangszustand geladen.');
+}
+if (form.children[0].hidden || form.children[1].hidden) {
+    throw new Error('Verfügbare Suites müssen sichtbar sein.');
 }
 
-input.value = 'FLZ Demo';
-runtime.responses.push(response({flzLabel: 'FLZ Demo'}));
+flzInput.value = 'FLZ Demo';
+brInput.value = 'Personalrat';
+runtime.responses.push(response({flzLabel: 'FLZ Demo', brLabel: 'Personalrat'}));
 await form.trigger('submit');
 const saved = runtime.requests.at(-1);
+const savedBody = JSON.parse(saved.options.body);
 if (saved.url !== '/apps/orgsuite/api/admin/suite-label' || saved.options.method !== 'POST'
-    || saved.options.headers.requesttoken !== 'token' || JSON.parse(saved.options.body).flzLabel !== 'FLZ Demo'
+    || saved.options.headers.requesttoken !== 'token' || savedBody.flzLabel !== 'FLZ Demo' || savedBody.brLabel !== 'Personalrat'
     || notice.textContent !== 'Menübezeichnung gespeichert.' || save.disabled) {
-    throw new Error('Die Suite-Bezeichnung wird nicht vollständig und CSRF-geschützt gespeichert.');
+    throw new Error('Die Suite-Bezeichnungen werden nicht vollständig und CSRF-geschützt gespeichert.');
 }
 
 runtime.responses.push(response({error: 'Ungültig'}, false, 400));
@@ -84,9 +99,25 @@ if (notice.textContent !== 'Ungültig' || save.disabled) throw new Error('Validi
 const failed = createRuntime({responses: ['offline']});
 await tick();
 const failedSection = failed.root.children[0];
+const failedForm = failedSection.children[3];
 if (failedSection.children[2].textContent !== 'Menübezeichnung konnte nicht geladen werden.'
-    || !failedSection.children[3].children[0].children[1].disabled || !failedSection.children[3].children[1].disabled) {
+    || !failedForm.children[0].children[1].disabled || !failedForm.children[1].children[1].disabled || !failedForm.children[2].disabled) {
     throw new Error('Ladefehler hinterlassen keinen sicheren deaktivierten Zustand.');
+}
+
+// Nicht verfügbare Suite: Feld wird ausgeblendet und nicht gespeichert.
+const brHidden = createRuntime({responses: [response({...defaultSettings, suites: {...defaultSettings.suites, br: {available: false, customIcon: false, iconUrl: '/apps/orgsuite/icon/br.svg'}}})]});
+await tick();
+const hiddenForm = brHidden.root.children[0].children[3];
+if (hiddenForm.children[1].hidden !== true || hiddenForm.children[1].children[1].disabled !== true) {
+    throw new Error('Eine nicht verfügbare Suite muss ausgeblendet und deaktiviert werden.');
+}
+hiddenForm.children[0].children[1].value = 'FLZ Demo';
+brHidden.responses.push(response({flzLabel: 'FLZ Demo', brLabel: 'BR'}));
+await hiddenForm.trigger('submit');
+const partialBody = JSON.parse(brHidden.requests.at(-1).options.body);
+if (!('flzLabel' in partialBody) || 'brLabel' in partialBody) {
+    throw new Error('Nicht verfügbare Suites dürfen nicht mitgespeichert werden.');
 }
 
 const loading = createRuntime({readyState: 'loading'});

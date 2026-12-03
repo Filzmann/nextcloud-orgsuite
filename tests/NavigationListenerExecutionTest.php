@@ -40,7 +40,7 @@ namespace {
         public function add(callable $entry): void { $this->entries[] = $entry; }
     };
     $url = new class implements IURLGenerator {
-        public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName; }
+        public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName . (isset($arguments['suite']) ? '/' . $arguments['suite'] : ''); }
         public function imagePath(string $appName, string $file): string { return '/image/' . $appName . '/' . $file; }
     };
     $catalog = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
@@ -56,8 +56,15 @@ namespace {
     if ($navigation->entries !== []) throw new RuntimeException('Fremdes Event erzeugt Navigation.');
     $listener->handle(new LoadAdditionalEntriesEvent());
     $entries = array_map(static fn(callable $entry): array => $entry(), $navigation->entries);
-    if (array_column($entries, 'id') !== ['orgsuite-flz', 'orgsuite-br'] || $entries[0]['name'] !== 'FLZ Demo' || $entries[0]['href'] !== '/route/orgsuite.entry.flz' || $entries[1]['icon'] !== '/image/orgsuite/br.svg') {
+    if (array_column($entries, 'id') !== ['orgsuite-flz', 'orgsuite-br'] || $entries[0]['name'] !== 'FLZ Demo' || $entries[1]['name'] !== 'BR' || $entries[0]['href'] !== '/route/orgsuite.entry.flz' || $entries[0]['icon'] !== '/route/orgsuite.icon.show/flz' || $entries[1]['icon'] !== '/route/orgsuite.icon.show/br') {
         throw new RuntimeException('Suite-Navigation wird nicht korrekt registriert.');
+    }
+    $labels->saveBrLabel('Personalrat');
+    $gremiumNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
+    (new NavigationListener($session, $apps, $gremiumNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    $gremiumEntries = array_map(static fn(callable $entry): array => $entry(), $gremiumNavigation->entries);
+    if (($gremiumEntries[1]['name'] ?? null) !== 'Personalrat') {
+        throw new RuntimeException('Die BR-Navigation muss der konfigurierten Gremien-Bezeichnung folgen.');
     }
     $apps->enabled = [];
     $emptyNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };

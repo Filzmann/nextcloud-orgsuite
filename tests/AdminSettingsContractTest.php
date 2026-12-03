@@ -10,8 +10,11 @@ $controller = file_get_contents($root . '/lib/Controller/ExternalLinkAdminContro
 $service = file_get_contents($root . '/lib/Service/ExternalLinkSettingsService.php');
 $labelController = file_get_contents($root . '/lib/Controller/SuiteLabelAdminController.php');
 $labelService = file_get_contents($root . '/lib/Service/SuiteLabelSettingsService.php');
+$iconController = file_get_contents($root . '/lib/Controller/IconController.php');
+$iconAdminController = file_get_contents($root . '/lib/Controller/SuiteIconAdminController.php');
+$iconUploadService = file_get_contents($root . '/lib/Service/SuiteIconUploadService.php');
 $httpSmoke = file_get_contents($root . '/tests/http-smoke.sh');
-foreach ([$info, $routes, $setting, $controller, $service, $labelController, $labelService, $httpSmoke] as $source) if ($source === false) throw new RuntimeException('Admin-Vertragsdatei konnte nicht gelesen werden.');
+foreach ([$info, $routes, $setting, $controller, $service, $labelController, $labelService, $iconController, $iconAdminController, $iconUploadService, $httpSmoke] as $source) if ($source === false) throw new RuntimeException('Admin-Vertragsdatei konnte nicht gelesen werden.');
 
 foreach (['<admin>OCA\OrgSuite\Settings\Admin</admin>', '<admin-section>OCA\OrgSuite\Settings\AdminSection</admin-section>'] as $contract) if (!str_contains($info, $contract)) throw new RuntimeException("Admin-Registrierung fehlt: {$contract}");
 if (!str_contains($info, '<name>Filzmann Hub</name>')) throw new RuntimeException('Die installierbare Infrastruktur-App ist öffentlich nicht eindeutig als Filzmann Hub benannt.');
@@ -26,9 +29,15 @@ if (str_contains($controller, 'NoAdminRequired') || str_contains($controller, 'N
 foreach (['IUserSession', 'IGroupManager', 'isAdmin', 'ExternalLinkSettingsService'] as $contract) if (!str_contains($controller, $contract)) throw new RuntimeException("Expliziter Adminschutz fehlt: {$contract}");
 foreach (['IAppConfig', 'external_links', 'VERSION', "['flz', 'br']", 'https', 'openMode', "'links' =>", "'order' =>"] as $contract) if (!str_contains($service, $contract)) throw new RuntimeException("Persistenz- oder Validierungsvertrag fehlt: {$contract}");
 if (str_contains($service, 'navigation_order')) throw new RuntimeException('Links und Reihenfolge dürfen nicht über getrennte AppConfig-Schlüssel persistiert werden.');
+foreach (['IAppConfig', 'flz_menu_label', 'br_menu_label', 'MAX_LENGTH'] as $contract) if (!str_contains($labelService, $contract)) throw new RuntimeException("Persistenz- oder Validierungsvertrag der Suite-Bezeichnungen fehlt: {$contract}");
+foreach (['icon#show', '/icon/{suite}.svg', "'suite' => 'flz|br'"] as $contract) if (!str_contains($routes, $contract)) throw new RuntimeException("Icon-Route fehlt: {$contract}");
+foreach (['NoAdminRequired', 'NoCSRFRequired', 'NotFoundResponse', 'ETag', 'no-cache', 'SuiteIconService', 'FileDisplayResponse', 'Content-Security-Policy'] as $contract) if (!str_contains($iconController, $contract)) throw new RuntimeException("Icon-Controller-Vertrag fehlt: {$contract}");
+foreach (['suite_icon_admin#save', 'suite_icon_admin#delete', '/api/admin/suite-icon', "'verb' => 'POST'", "'verb' => 'DELETE'"] as $contract) if (!str_contains($routes, $contract)) throw new RuntimeException("Icon-Adminroute fehlt: {$contract}");
+if (str_contains($iconAdminController, 'NoAdminRequired') || str_contains($iconAdminController, 'NoCSRFRequired')) throw new RuntimeException('Icon-Adminendpunkte schwächen Nextclouds Schutzattribute ab.');
+foreach (['isAdmin', 'getUploadedFile', 'SuiteIconUploadService', 'SuiteAvailabilityService', 'isSuiteAvailable'] as $contract) if (!str_contains($iconAdminController, $contract)) throw new RuntimeException("Icon-Admin-Schutzvertrag fehlt: {$contract}");
+foreach (['MAX_BYTES', "'icons'", 'image/svg+xml', 'image/png', 'is_uploaded_file', 'LIBXML_NONET', 'Unbekannte Suite'] as $contract) if (!str_contains($iconUploadService, $contract)) throw new RuntimeException("Icon-Upload-Vertrag fehlt: {$contract}");
 if (str_contains($labelController, 'NoAdminRequired') || str_contains($labelController, 'NoCSRFRequired')) throw new RuntimeException('Suite-Bezeichnungs-Endpunkte schwächen Nextclouds Schutzattribute ab.');
-foreach (['IUserSession', 'IGroupManager', 'isAdmin', 'SuiteLabelSettingsService'] as $contract) if (!str_contains($labelController, $contract)) throw new RuntimeException("Expliziter Schutz der Suite-Bezeichnung fehlt: {$contract}");
-foreach (['IAppConfig', 'flz_menu_label', 'MAX_LENGTH'] as $contract) if (!str_contains($labelService, $contract)) throw new RuntimeException("Persistenz- oder Validierungsvertrag der Suite-Bezeichnung fehlt: {$contract}");
+foreach (['IUserSession', 'IGroupManager', 'isAdmin', 'SuiteLabelSettingsService', 'SuiteAvailabilityService', 'SuiteIconUploadService', 'assertAvailable', "'suites'"] as $contract) if (!str_contains($labelController, $contract)) throw new RuntimeException("Expliziter Schutz der Suite-Bezeichnung fehlt: {$contract}");
 if (str_contains($httpSmoke, 'random_bytes') || !str_contains($httpSmoke, 'OC_PASS="$nonadmin"')) throw new RuntimeException('Das lokale OrgSuite-Testkonto verwendet nicht Benutzername = Passwort.');
 
 echo "AdminSettingsContractTest: OK\n";
