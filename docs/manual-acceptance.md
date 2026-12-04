@@ -78,6 +78,44 @@ Begründung verpflichtend.
 | D11 | FLZ-Menübezeichnung | Als Admin eine synthetische FLZ-Menübezeichnung speichern, Appmenü und FLZ-Quermenü neu laden und anschließend eine leere sowie eine mehr als 40 Zeichen lange Bezeichnung versuchen. | Der gültige Wert erscheint im Appmenü und als gemeinsame Bezeichnung des FLZ-Quermenüs; ungültige Werte werden verständlich abgewiesen und verändern den zuletzt gültigen Stand nicht. Nichtadmins können den Wert weder lesen noch ändern. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): kein freigegebener Tag vorhanden; Entwicklungsreferenzstand `eb255d0` (HEAD), Nextcloud 35.0.3 (lokale DDEV-Runtime) – als Entwicklungsstand, nicht als freigegeben, kennzeichnen.
+
+Automatisierter semantischer Browser-Smoke (lokales DDEV, synthetischer Testnutzer `flz-smoke`, 2026-12-04, Stand `eb255d0`, Nextcloud 35.0.3, synthetische Daten, keine Pixelvergleiche): BESTANDEN – HTTP 200 nach Weiterleitung auf FLZ-Einstieg; Suite-Navigation „nav.orgsuite-nav“ sichtbar mit App-Einträgen. Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Abschnitt A: Haupteinstiege und Weiterleitung | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Abschnitt B: Quermenü in Fachapps | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Abschnitt C: Fachrechte bleiben in den Zielapps | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R4 | Abschnitt D: Administrativer Einstieg | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |

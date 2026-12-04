@@ -21,13 +21,50 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
   erteilen keine Rechte im Zielsystem. Ihr Öffnungsmodus ist pro Link `new`
   oder `same`; `new` ist der Standard und wird mit `noopener noreferrer`
   ausgeliefert.
-- Die sichtbare Suite-Bezeichnung (`flz_menu_label`) bleibt **bewusst
-  konfigurierbar** (Entscheidung Simon): Sie ist die Käufer-Marke über allen
-  FLZ-Apps (Quermenü, Einstieg) und damit fachlich gewollt, kein Duplikat
-  einer Core-Einstellung — `info.xml` `<name>` ist der technische App-Name,
-  das Theming-AppRename gilt instanzweit für den Produktnamen; beides liefert
-  kein pro-Suite-Menülabel. Single-Source-of-Truth bleibt gewahrt, weil der
-  Wert zentral in OrgSuite liegt und alle Apps ihn von dort lesen.
+- Die sichtbaren Suite-Bezeichnungen (`flz_menu_label`, Default „Filzmann“;
+  `br_menu_label`, Default „BR“) bleiben **bewusst konfigurierbar**
+  (Entscheidung Simon): Die FLZ-Bezeichnung ist die Käufer-Marke über allen
+  FLZ-Apps (Quermenü, Einstieg), die BR-Bezeichnung benennt das Gremien-Menü
+  und ist damit für andere Gremien öffnenbar — beide sind fachlich gewollt,
+  kein Duplikat einer Core-Einstellung — `info.xml` `<name>` ist der
+  technische App-Name, das Theming-AppRename gilt instanzweit für den
+  Produktnamen; beides liefert kein pro-Suite-Menülabel.
+  Single-Source-of-Truth bleibt gewahrt, weil die Werte zentral in OrgSuite
+  liegen und alle Apps sie von dort lesen.
+- Das App-Icon (FLZ-/BR-Navigationseintrag und Admin-Abschnittsicon) wird
+  dynamisch unter `GET /apps/orgsuite/icon/{suite}.svg` (`IconController`,
+  `NoAdminRequired`/`NoCSRFRequired`, nur `flz|br`, sonst 404) als SVG
+  gerendert. Jedes Suite-Icon zeigt das Monogramm seiner konfigurierten
+  Suite-Bezeichnung (`SuiteMonogramService`: Anfangsbuchstaben ohne
+  Rechtsformzusätze, max. drei Buchstaben; „Ambulante Dienste“ bzw.
+  „ambulante dienste e.V.“ → „AD“). Ist keine individuelle Bezeichnung
+  gespeichert, bleibt das Icon beim bisherigen „FLZ“ bzw. „BR“; eine
+  Bezeichnung ohne Buchstaben fällt ebenfalls darauf zurück.
+  Die BR-Seite ist damit für andere Gremien öffnenbar: Admins setzen die
+  BR-Menübezeichnung (`br_menu_label`, Default „BR“) z. B. auf „Personalrat“
+  — Navigation, Quermenü und Icon folgen („P“). Die statischen Dateien
+  `img/flz.svg`/`img/br.svg` bleiben als Store-/Fallback-Assets erhalten,
+  werden in der App aber nicht mehr referenziert. Antworten tragen
+  `ETag` + `Cache-Control: private, no-cache`, damit eine Namensänderung
+  sofort sichtbar wird; das Icon enthält ausschließlich abgeleitete
+  Buchstaben und erteilt keine Rechte.
+- Pro Suite kann ein eigenes Icon hochgeladen werden (Adminbereich „App-Icons“,
+  `SuiteIconAdminController`: `POST/DELETE /api/admin/suite-icon`, CSRF-Schutz
+  bleibt erhalten, nur Nextcloud-Admins). Das hochgeladene SVG/PNG (max. 256 KB,
+  PNG max. 512×512) wird in der app-eigenen AppData unter `icons/{suite}.{svg|png}`
+  abgelegt (`SuiteIconUploadService`); Pfadbestandteile kommen ausschließlich aus
+  der Suite-Whitelist. SVG-Uploads werden strikt validiert (kein DOCTYPE, keine
+  Skript-/Ereignis-Inhalte, keine externen Referenzen) und zusätzlich mit
+  `Content-Security-Policy: default-src 'none'` ausgeliefert. Ein Upload ersetzt
+  das Icon derselben Suite und wird über denselben `icon.show`-Endpunkt
+  ausgeliefert (`FileDisplayResponse`); ohne Upload greift das Monogramm.
+- Sichtbarkeit der Suite-Einstellungen: `SuiteAvailabilityService` meldet pro
+  Suite, ob mindestens eine Katalog-App installiert ist. `settings()` der
+  Label-Admin-API liefert `suites` mit `available`, `customIcon` und `iconUrl`;
+  die Admin-Oberfläche blendet Bezeichnung und Icon einer Suite aus, solange die
+  Suite nicht verfügbar ist, und sendet deren Werte nicht mit. Serverseitig
+  lehnen `save` (Label) sowie Upload/Delete (Icon) nicht verfügbare Suites mit
+  400 ab, ohne den gespeicherten Stand zu verändern.
 
 ## Suite-Menü-Schalter und Capability-Vertrag
 
@@ -44,13 +81,19 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 - OrgSuite stellt die Capabilityklasse `OCA\OrgSuite\Capability\SuiteMenuCapability`
   (Marker-Interface `OCP\Capabilities\ICapability`) bereit und registriert sie in
   `Application::register()` via `registerCapability()`. Sie meldet
-  `['orgsuite' => ['menu_enabled' => bool]]`.
-- Consumer-Regel (Fachapps): Eine Fachapp registriert ihre eigene Hauptnavigation,
-  wenn orgsuite nicht aktiviert ist ODER die Capability `SuiteMenuCapability`
-  `menu_enabled === false` meldet. Fehlt die Capability (alte OrgSuite-Version),
-  bleibt das bisherige Verhalten bestehen (kein eigener Eintrag). Die
+  `['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>}]]`.
+  `menu_apps` listet die App-IDs aller Katalog-Menüziele je Suite (additiv, instanzweit;
+  die pro-Nutzer-Sichtbarkeit filtert jede App weiterhin selbst über die App-Aktivierung).
+- Consumer-Regel (Fachapps, verbindlich seit 2026-12-01, Learning-Candidate-Entscheidung
+  Simon): Eine Fachapp registriert ihre eigene Hauptnavigation, wenn orgsuite nicht
+  aktiviert ist ODER die Capability `menu_enabled === false` meldet ODER `menu_apps`
+  für die eigene Suite vorhanden ist und die eigene App-ID darin fehlt. Dadurch
+  verschwindet ein Menüziel nach Umbenennungen/Kataloglücken nicht still, sondern die
+  Fachapp meldet sich selbst. Fehlt `menu_apps` (alte OrgSuite-Version), bleibt das
+  bisherige Verhalten bestehen (kein eigener Eintrag bei aktivierter OrgSuite). Die
   Capability-Abfrage erfolgt defensiv per try/catch; ein Fehler (z. B. Capability
-  fehlt) wird wie "Capability fehlt" behandelt.
+  fehlt) wird wie "Capability fehlt" behandelt. Umgesetzt in `flzrooms`
+  (`StandaloneNavigationListener`, Tests `tests/StandaloneNavigationListenerTest.php`).
 
 ## Administration
 

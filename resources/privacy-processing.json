@@ -4,14 +4,15 @@
   "processings": [
     {
       "processing_id": "suite_administration",
-      "name": "Suite-Administration (externe Links, Suite-Bezeichnung)",
+      "name": "Suite-Administration (externe Links, Suite-Bezeichnungen)",
       "controller": {
         "component": "orgsuite (Filzmann Hub)",
         "business_owner": "Datenschutzbeauftragte"
       },
       "data_categories": [
         "Externe Link-Einträge (Bezeichnung, URL, Anzeigereihenfolge, Öffnungsmodus) als AppConfig-Wert external_links",
-        "Suite-Bezeichnung als AppConfig-Wert flz_menu_label"
+        "Suite-Bezeichnungen als AppConfig-Werte flz_menu_label und br_menu_label (zugleich Quellen der App-Icon-Monogramme)",
+        "Hochgeladene eigene Suite-Icons (SVG/PNG) als Dateien in der AppData von orgsuite (Ordner icons)"
       ],
       "data_subjects": ["Keine; reine Konfiguration ohne Personenbezug"],
       "purposes": ["Zentrale Anzeige externer Links und anpassbarer Suite-Bezeichnung im Hub", "Navigationsunterstützung ohne eigene Rechtevergabe"],
@@ -23,7 +24,7 @@
           "conditions": ["Link-Ziele öffnen in neuem Tab/Fenster; Navigation erteilt keine Rechte"]
         }
       ],
-      "data_sources": ["Admin-Eingaben im OrgSuite-Adminbereich", "AppConfig-Werte external_links und flz_menu_label"],
+      "data_sources": ["Admin-Eingaben im OrgSuite-Adminbereich", "AppConfig-Werte external_links, flz_menu_label und br_menu_label", "AppData-Dateien icons/{flz,br}.{svg,png}"],
       "legal_basis": {
         "status": "PRIVACY-DECISION-REQUIRED",
         "affected_data": "Konfiguration ohne Personenbezug",
@@ -49,7 +50,7 @@
       "backup": {
         "relevance": {
           "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "AppConfig-Werte external_links und flz_menu_label",
+          "affected_data": "AppConfig-Werte external_links, flz_menu_label und br_menu_label sowie AppData-Dateien icons/{flz,br}.{svg,png}",
           "planned_processing": "Betriebliche Sicherung",
           "missing_decision": "Backup-Relevanz",
           "reason": "Betrieblicher Backupzyklus unbekannt.",
@@ -84,7 +85,7 @@
       "international_transfers": "Externe Links können auf Drittland-Dienste verweisen; die App übermittelt selbst keine Daten an Drittländer.",
       "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
       "special_safeguards": ["Externe Links öffnen nicht im selben Kontext", "Navigation erteilt keine Rechte", "Admin-Schreibzugriff serverseitig geprüft"],
-      "systems": ["Nextcloud", "orgsuite", "AppConfig-Schlüssel external_links und flz_menu_label"]
+      "systems": ["Nextcloud", "orgsuite", "AppConfig-Schlüssel external_links, flz_menu_label und br_menu_label", "AppData-Ordner icons"]
     }
   ]
 }

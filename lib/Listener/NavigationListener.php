@@ -49,7 +49,7 @@ final class NavigationListener implements IEventListener {
         }
 
         $this->addEntryWhenAvailable('flz', $this->labels->flzLabel(), 80, $user);
-        $this->addEntryWhenAvailable('br', 'BR', 81, $user);
+        $this->addEntryWhenAvailable('br', $this->labels->brLabel(), 81, $user);
     }
 
     private function addEntryWhenAvailable(string $suite, string $name, int $order, IUser $user): void {
@@ -62,7 +62,7 @@ final class NavigationListener implements IEventListener {
             'type' => INavigationManager::TYPE_APPS,
             'app' => Application::APP_ID,
             'href' => $this->url->linkToRoute(Application::APP_ID . '.entry.' . $suite),
-            'icon' => $this->url->imagePath(Application::APP_ID, $suite . '.svg'),
+            'icon' => $this->url->linkToRoute(Application::APP_ID . '.icon.show', ['suite' => $suite]),
             'name' => $name,
             'order' => $order,
         ]);

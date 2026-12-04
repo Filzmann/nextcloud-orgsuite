@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+- App-Icons der OrgSuite werden aus der jeweiligen Organisation bzw. dem jeweiligen
+  Gremium abgeleitet: FLZ- und BR-Navigationseintrag sowie das Admin-Abschnittsicon
+  werden dynamisch als SVG unter `GET /apps/orgsuite/icon/{suite}.svg` gerendert
+  (`IconController`, `SuiteIconService`, `SuiteMonogramService`). Monogramm der
+  konfigurierten Suite-Bezeichnung (Anfangsbuchstaben ohne Rechtsformzusätze, max. drei
+  Buchstaben; „Ambulante Dienste“/„ambulante dienste e.V.“ → „AD“); ohne individuelle
+  Bezeichnung Fallback „FLZ“ bzw. „BR“. Die BR-Menübezeichnung (`br_menu_label`, Default
+  „BR“) ist analog zur FLZ-Menübezeichnung im Adminbereich konfigurierbar, damit die
+  BR-Suite für andere Gremien öffnen kann (z. B. „Personalrat“ → Icon „P"); Navigation
+  und Quermenü folgen der Bezeichnung. ETag-Revalidierung (`private, no-cache`), damit
+  Namensänderungen sofort greifen; unbekannte Suites → 404. Tests:
+  `tests/SuiteMonogramServiceTest.php`, `tests/SuiteIconServiceTest.php`,
+  `tests/IconControllerTest.php`, angepasste Label-/Navigations-/Admin-Tests und
+  JS-Smoke. Vertrag in `docs/architecture.md`.
+
+- Eigenes Icon pro Suite hochladbar: Admin-Bereich „App-Icons“
+  (`POST/DELETE /api/admin/suite-icon`, `SuiteIconAdminController`,
+  `SuiteIconUploadService`). Ablage in der app-eigenen AppData `icons/{suite}.{svg|png}`;
+  nur SVG/PNG bis 256 KB, SVG strikt sanitär validiert (kein DOCTYPE/Skript/
+  externe Referenzen) und mit CSP `default-src 'none'` ausgeliefert. Upload
+  ersetzt das Monogramm-Icon derselben Suite am selben `icon.show`-Endpunkt;
+  Entfernen stellt das Monogramm wieder her.
+- Suite-Einstellungen (Bezeichnung + Icon) sind nur sichtbar, wenn mindestens
+  eine Katalog-App der Suite installiert ist (`SuiteAvailabilityService`);
+  `settings()` meldet `suites.{available,customIcon,iconUrl}`, die Admin-UI
+  blendet nicht verfügbare Suites aus und sendet sie nicht mit. Serverseitig
+  lehnen Label-`save` und Icon-Upload/Delete nicht verfügbare Suites mit 400 ab.
+  Tests: `tests/SuiteAvailabilityServiceTest.php`, `tests/SuiteIconUploadServiceTest.php`,
+  `tests/SuiteIconAdminControllerTest.php`, angepasste Label-/Icon-Controller-Tests
+  und JS-Smokes.
+
+- SuiteMenuCapability veröffentlicht zusätzlich `menu_apps` (App-IDs der Katalog-Menüziele
+  je Suite); neuer verbindlicher Consumer-Fallback: Fachapps registrieren ihre eigene
+  Hauptnavigation, wenn `menu_enabled === false` ODER die eigene App-ID nicht in `menu_apps`
+  ihrer Suite steht. Vertrag in `docs/architecture.md`, Tests `tests/SuiteMenuCapabilityTest.php`.
+
 - Suite-Menü-Schalter: Admin-Toggle `menu_enabled` (AppConfig `orgsuite`, Werte
   `1`/`0`, Default `1`) im OrgSuite-Adminbereich; FLZ/BR-Hauptnavigation und das
   horizontale Quermenü (TOP BAR) innerhalb der Apps werden nur bei `1` registriert.

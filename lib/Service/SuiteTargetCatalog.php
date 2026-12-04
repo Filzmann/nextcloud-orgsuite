@@ -58,6 +58,15 @@ final class SuiteTargetCatalog {
         return $targets;
     }
 
+    /** @return array{flz:list<string>,br:list<string>} App-IDs der Menüziele je Suite, abgeleitet aus dem Zielkatalog. */
+    public function menuAppIdsBySuite(): array {
+        $ids = ['flz' => [], 'br' => []];
+        foreach (['flz', 'br'] as $suite) {
+            $ids[$suite] = array_column($this->forSuite($suite), 'app');
+        }
+        return $ids;
+    }
+
     /** @return array{flz:list<string>,br:list<string>} */
     public function keysBySuite(): array {
         return [
