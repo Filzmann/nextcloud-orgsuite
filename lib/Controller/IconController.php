@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\OrgSuite\Controller;
 
-use InvalidArgumentException;
 use OCA\OrgSuite\AppInfo\Application;
 use OCA\OrgSuite\Http\SvgResponse;
 use OCA\OrgSuite\Service\SuiteIconService;
@@ -51,11 +50,8 @@ final class IconController extends Controller {
             ]);
         }
 
-        try {
-            $svg = $this->icons->svg($suite);
-        } catch (InvalidArgumentException) {
-            return new NotFoundResponse();
-        }
+        // Der Suite-Guard oben stellt sicher, dass svg() hier kein InvalidArgumentException wirft.
+        $svg = $this->icons->svg($suite);
 
         $etag = '"' . hash('sha256', $svg) . '"';
         $headers = [

@@ -119,6 +119,10 @@ namespace {
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', str_repeat('a', SuiteIconUploadService::MAX_BYTES + 1)), InvalidArgumentException::class, 'Übergroße Icon-Dateien müssen abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.gif', 'GIF89a' . str_repeat("\0", 32)), InvalidArgumentException::class, 'Nicht unterstützte Dateitypen müssen abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $evilSvg), InvalidArgumentException::class, 'SVG mit Skript oder Ereignis-Attributen muss abgelehnt werden.');
+    $onclickSvg = '<svg xmlns="http://www.w3.org/2000/svg" onclick="alert(1)"><rect width="4" height="4"/></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $onclickSvg), InvalidArgumentException::class, 'SVG mit Ereignis-Attribut (ohne script-Tag) muss im XML-Walk abgelehnt werden.');
+    $foreignObjectSvg = '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject width="4" height="4"><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $foreignObjectSvg), InvalidArgumentException::class, 'SVG mit foreignObject-Element muss im XML-Walk abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $externalSvg), InvalidArgumentException::class, 'SVG mit externen Referenzen muss abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $doctypeSvg), InvalidArgumentException::class, 'SVG mit DOCTYPE muss abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $brokenSvg), InvalidArgumentException::class, 'Ungültiges SVG-XML muss abgelehnt werden.');
@@ -135,6 +139,7 @@ namespace {
 
     assertSameValue(false, $service->hasCustomIcon('flz'), 'Ohne Upload gibt es kein eigenes Icon.');
     assertSameValue(null, $service->customIconFile('flz'), 'Ohne Upload wird keine Datei geliefert.');
+    assertSameValue(null, $service->customIconFile('unbekannt'), 'Eine unbekannte Suite liefert keine Icon-Datei.');
     assertThrows(static fn() => $service->store('unbekannt', []), InvalidArgumentException::class, 'Unbekannte Suites dürfen kein Icon speichern.');
 
     $tmp = tempnam(sys_get_temp_dir(), 'icon');
