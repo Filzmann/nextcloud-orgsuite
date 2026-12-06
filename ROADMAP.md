@@ -74,3 +74,17 @@ Produktmetadaten und berührt den bestehenden Mechanismus für konfigurierbare
 externe Menülinks (`ExternalLinkSettingsService`, admin-konfiguriert, HTTPS-only)
 nicht — keine doppelte Wahrheitsquelle. Die externen Menülinks bleiben der
 autoritative Mechanismus für dynamisch administrierte externe Navigation.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/orgsuite.md, review-2026-12-06.md)
+
+### MKT-SUITE-01 – Bundle-Infrastruktur pflegen, nie als Einzelprodukt vermarkten
+
+- Aufgabe: Weiter als Bundle-Infrastruktur pflegen; nie als Einzelprodukt vermarkten (Hub ohne Fach-Apps wertlos).
+- Begründung: OrgSuite steht ausdrücklich auf der Liste „nie als Einzelprodukt“ (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/orgsuite.md`).
+- Status: offen
+
+### MKT-SUITE-02 – Produktkatalog um die Governance-Apps ergänzen
+
+- Aufgabe: Produktkatalog (flz-product-catalog.json / SuiteTargetCatalog) um die Governance-Apps ergänzen — gesonderter Cross-App-Auftrag laut Doku.
+- Begründung: Das geplante Compliance-Bundle (flz_organization + flz_permission_matrix + flz_data_protection) setzt die Katalog-/Suite-Erfassung der Governance-Apps voraus (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/orgsuite.md`).
+- Status: offen

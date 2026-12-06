@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in summary/description; l10n-Kataloge synchronisiert.
 - App-Icons der OrgSuite werden aus der jeweiligen Organisation bzw. dem jeweiligen
   Gremium abgeleitet: FLZ- und BR-Navigationseintrag sowie das Admin-Abschnittsicon
   werden dynamisch als SVG unter `GET /apps/orgsuite/icon/{suite}.svg` gerendert
