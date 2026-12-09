@@ -140,6 +140,10 @@ namespace {
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $smilSvg), InvalidArgumentException::class, 'SMIL-Animationselemente (set/animate) müssen abgelehnt werden.');
     $localCssRefSvg = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>';
     assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $localCssRefSvg), 'Lokale CSS-Fragmentreferenzen (url(#g)) müssen weiterhin erlaubt bleiben.');
+    $styleLocalRefSvg = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><style>.a{fill:url(#g)}</style><rect class="a" width="4" height="4"/></svg>';
+    assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $styleLocalRefSvg), 'Lokale Fragmentreferenzen in style-Elementen müssen erlaubt bleiben.');
+    $styleNoUrlSvg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#123456}</style><rect class="a" width="4" height="4"/></svg>';
+    assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $styleNoUrlSvg), 'style-Elemente ohne url()-Referenz müssen erlaubt bleiben.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.png', $png), InvalidArgumentException::class, 'PNG mit gebrochenen Bilddaten muss abgelehnt werden.');
     assertSameValue('svg', SuiteIconUploadService::validate('logo', $validSvg), 'Die Dateiendung ist optional; der Inhalt entscheidet.');
 
