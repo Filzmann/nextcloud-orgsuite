@@ -87,4 +87,4 @@ autoritative Mechanismus für dynamisch administrierte externe Navigation.
 
 - Aufgabe: Produktkatalog (flz-product-catalog.json / SuiteTargetCatalog) um die Governance-Apps ergänzen — gesonderter Cross-App-Auftrag laut Doku.
 - Begründung: Das geplante Compliance-Bundle (flz_organization + flz_permission_matrix + flz_data_protection) setzt die Katalog-/Suite-Erfassung der Governance-Apps voraus (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/orgsuite.md`).
-- Status: offen
+- Status: erledigt 09.12.2026 (PR #23, `2aff64c`): flz_organization (90, admin-only/menü-frei), flz_permission_matrix (91), flz_data_protection (92) als Produkte der Suite flz im Katalog; Parent-Markenvertrag und Katalogvertrag grün, check-full OK.
