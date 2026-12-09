@@ -126,6 +126,24 @@ namespace {
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $externalSvg), InvalidArgumentException::class, 'SVG mit externen Referenzen muss abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $doctypeSvg), InvalidArgumentException::class, 'SVG mit DOCTYPE muss abgelehnt werden.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $brokenSvg), InvalidArgumentException::class, 'Ungültiges SVG-XML muss abgelehnt werden.');
+
+    // Härtung: self-closing script, data:-URIs, externe CSS-Referenzen, SMIL-Animation
+    $scriptSelfClosing = '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $scriptSelfClosing), InvalidArgumentException::class, 'Self-closing script-Element muss abgelehnt werden.');
+    $dataUriSvg = '<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/svg+xml;base64,PHN2Zy8+"/></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $dataUriSvg), InvalidArgumentException::class, 'data:-URIs in href/src müssen abgelehnt werden.');
+    $styleExternalSvg = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4" style="fill:url(//evil.example.test/x)"/></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $styleExternalSvg), InvalidArgumentException::class, 'Externe url()-Referenz im style-Attribut muss abgelehnt werden.');
+    $styleImportSvg = '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(//evil.example.test/x.css);</style><rect width="4" height="4"/></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $styleImportSvg), InvalidArgumentException::class, '@import in style-Elementen muss abgelehnt werden.');
+    $smilSvg = '<svg xmlns="http://www.w3.org/2000/svg"><a><set attributeName="onload" to="alert(1)"/></a></svg>';
+    assertThrows(static fn() => SuiteIconUploadService::validate('icon.svg', $smilSvg), InvalidArgumentException::class, 'SMIL-Animationselemente (set/animate) müssen abgelehnt werden.');
+    $localCssRefSvg = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>';
+    assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $localCssRefSvg), 'Lokale CSS-Fragmentreferenzen (url(#g)) müssen weiterhin erlaubt bleiben.');
+    $styleLocalRefSvg = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><style>.a{fill:url(#g)}</style><rect class="a" width="4" height="4"/></svg>';
+    assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $styleLocalRefSvg), 'Lokale Fragmentreferenzen in style-Elementen müssen erlaubt bleiben.');
+    $styleNoUrlSvg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#123456}</style><rect class="a" width="4" height="4"/></svg>';
+    assertSameValue('svg', SuiteIconUploadService::validate('icon.svg', $styleNoUrlSvg), 'style-Elemente ohne url()-Referenz müssen erlaubt bleiben.');
     assertThrows(static fn() => SuiteIconUploadService::validate('icon.png', $png), InvalidArgumentException::class, 'PNG mit gebrochenen Bilddaten muss abgelehnt werden.');
     assertSameValue('svg', SuiteIconUploadService::validate('logo', $validSvg), 'Die Dateiendung ist optional; der Inhalt entscheidet.');
 

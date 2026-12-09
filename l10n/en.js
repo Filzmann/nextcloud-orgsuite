@@ -1,7 +1,9 @@
 OC.L10N.register(
     "orgsuite",
     {
+  "Bündelt die Einstiege eigenständiger Filzmann- und BR-Apps und stellt den administrativen Einstieg für organisationsweite Einstellungen bereit.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).":"Bundles the entry points of independent Filzmann and BR apps and provides the administrative entry point for organization-wide settings.\n\nAll data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL).",
   "Sprechstunden":"Consultation hours",
+  "Suite-Navigation und -Admin, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server":"Suite navigation and admin, GDPR-compliant, self-hosted on your own Nextcloud server",
   "Zur Organisationsverwaltung (flz_organization)":"Go to organization administration (flz_organization)",
   "Organisationsweite Einstellungen (Organisation, Kalenderkontext, Rechte innerhalb von Fachgruppen) werden in der flz_organization-Verwaltung gepflegt.":"Organization-wide settings (organization, calendar context, permissions within business groups) are maintained in the flz_organization administration.",
     "externer Link" : "external link",
@@ -39,8 +41,6 @@ OC.L10N.register(
     "Stunden" : "Hours",
     "Kapazität" : "Capacity",
     "Filzmann Hub" : "Filzmann Hub",
-    "Gemeinsame Navigation und Administration für Filzmann- und BR-Fachapps." : "Shared navigation and administration for Filzmann and BR domain apps.",
-    "Bündelt die Einstiege eigenständiger Filzmann- und BR-Apps und stellt den administrativen Einstieg für organisationsweite Einstellungen bereit." : "Bundles the entry points of independent Filzmann and BR apps and provides the administrative entry point for organization-wide settings.",
     "Links und Menüreihenfolge müssen als Listen übergeben werden." : "Links and menu order must be passed as lists.",
     "Keine Berechtigung." : "No permission.",
     "Es sind höchstens 50 externe Suite-Links zulässig." : "At most 50 external suite links are allowed.",

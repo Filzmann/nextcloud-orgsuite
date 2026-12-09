@@ -117,9 +117,11 @@ final class SuiteIconUploadService {
         return 'png';
     }
 
+    private const SVG_FORBIDDEN_ELEMENTS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'animate', 'set', 'animatetransform', 'animemotion'];
+
     private static function validateSvg(string $content): string {
         if (preg_match('/<!DOCTYPE/i', $content) === 1
-            || preg_match('/<script[\s>]/i', $content) === 1
+            || preg_match('/<script[\s\/>]/i', $content) === 1
             || stripos($content, 'javascript:') !== false) {
             throw new InvalidArgumentException('Das SVG-Icon darf keine DOCTYPE-, Skript- oder Ereignis-Inhalte enthalten.');
         }
@@ -141,14 +143,21 @@ final class SuiteIconUploadService {
                     if (str_starts_with($localName, 'on') || stripos($value, 'javascript:') !== false) {
                         throw new InvalidArgumentException('Das SVG-Icon darf keine DOCTYPE-, Skript- oder Ereignis-Inhalte enthalten.');
                     }
-                    if (preg_match('~^(https?:)?//~i', $value) === 1) {
+                    if (preg_match('~^(https?:)?//~i', $value) === 1 || preg_match('~^\s*data:~i', $value) === 1) {
+                        throw new InvalidArgumentException('Das SVG-Icon darf keine externen Referenzen enthalten.');
+                    }
+                    if ($localName === 'style' && self::hasExternalCssReference($value)) {
                         throw new InvalidArgumentException('Das SVG-Icon darf keine externen Referenzen enthalten.');
                     }
                 }
             }
             foreach ($element->children() as $child) {
-                if (in_array(strtolower($child->getName()), ['script', 'foreignobject', 'iframe', 'embed', 'object'], true)) {
+                $childName = strtolower($child->getName());
+                if (in_array($childName, self::SVG_FORBIDDEN_ELEMENTS, true)) {
                     throw new InvalidArgumentException('Das SVG-Icon darf keine DOCTYPE-, Skript- oder Ereignis-Inhalte enthalten.');
+                }
+                if ($childName === 'style' && self::hasExternalCssReference((string)$child)) {
+                    throw new InvalidArgumentException('Das SVG-Icon darf keine externen Referenzen enthalten.');
                 }
                 $walk($child);
             }
@@ -156,6 +165,23 @@ final class SuiteIconUploadService {
         $walk($xml);
 
         return 'svg';
+    }
+
+    /** CSS-Text darf nur lokale Fragment-Referenzen (url(#…)) nutzen; url() mit externem/data:-Ziel und @import sind verboten. */
+    private static function hasExternalCssReference(string $css): bool {
+        if (preg_match('/@import/i', $css) === 1) {
+            return true;
+        }
+        if (preg_match_all('/url\s*\(\s*([\'"]?)([^\'")]*)\1\s*\)/i', $css, $matches) !== false) {
+            foreach ($matches[2] as $target) {
+                $target = trim($target);
+                if ($target === '' || $target[0] === '#') {
+                    continue;
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private function folder(): ISimpleFolder {
