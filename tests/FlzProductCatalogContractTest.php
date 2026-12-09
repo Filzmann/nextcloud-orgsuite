@@ -10,28 +10,28 @@ namespace {
 $catalog = new FlzProductCatalog();
 assertSameValue(1, $catalog->version(), 'Katalogversion muss 1 sein.');
 assertSameValue(
-    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
+    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
     array_column($catalog->entries(), 'id'),
     'Katalogeinträge müssen vollständig geladen werden.'
 );
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
     array_column($catalog->products(), 'id'),
     'Produktliste muss nach Katalogreihenfolge sortiert sein.'
 );
 assertSameValue(
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_permission_matrix', 'flz_data_protection'],
     array_column($catalog->menuProducts('flz'), 'id'),
-    array_column($catalog->products(), 'id'),
-    'Alle FLZ-Produkte müssen menüfähig sein.'
+    'Menüprodukte: alle FLZ-Produkte außer flz_organization (admin-only, menü-frei, MKT-SUITE-02).'
 );
 assertSameValue(
-    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut'],
+    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
     $catalog->fullSuiteAppIds(),
     'Full-Suite-Liste muss Infrastruktur zuerst und flzbqplanung ausgeschlossen führen.'
 );
 assertSameValue(['orgsuite', 'flzrecruitment'], $catalog->productBundleAppIds('flzrecruitment'), 'Produktbundle muss Infrastruktur plus Produkt enthalten.');
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut', 'flz_organization'],
     array_column($catalog->bundleProducts(), 'id'),
     'Produktbundle-Liste muss alle freigegebenen Produkte enthalten.'
 );

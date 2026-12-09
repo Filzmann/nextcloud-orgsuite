@@ -10,7 +10,7 @@ namespace {
     $targets = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
 
     assertSameValue(
-        ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
+        ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_permission_matrix', 'flz_data_protection', 'flz_kapazitaet'],
         array_column($targets->forSuite('flz'), 'app'),
         'FLZ-Ziele müssen aus dem kanonischen Produktkatalog plus expliziten LocalBase-freien Extras stammen.',
     );
@@ -21,7 +21,7 @@ namespace {
     );
     assertSameValue([], $targets->forSuite('unknown'), 'Eine unbekannte Suite darf keine internen Ziele erhalten.');
     assertSameValue(
-        ['flz' => ['app:flzcalendar', 'app:flzplaner', 'app:flzurlaub', 'app:flzrooms', 'app:flzrecruitment', 'app:flzbqplanung', 'app:flz_akut', 'app:flz_kapazitaet'], 'br' => ['app:brtop', 'app:brstunden', 'app:brsprechstundenbuch']],
+        ['flz' => ['app:flzcalendar', 'app:flzplaner', 'app:flzurlaub', 'app:flzrooms', 'app:flzrecruitment', 'app:flzbqplanung', 'app:flz_akut', 'app:flz_permission_matrix', 'app:flz_data_protection', 'app:flz_kapazitaet'], 'br' => ['app:brtop', 'app:brstunden', 'app:brsprechstundenbuch']],
         $targets->keysBySuite(),
         'Die administrierbaren Sortierschlüssel müssen stabil aus den Zieldefinitionen entstehen.',
     );
