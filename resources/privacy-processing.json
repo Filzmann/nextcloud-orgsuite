@@ -69,8 +69,8 @@
       "data_subject_rights": {
         "article_15": "Nicht anwendbar.",
         "rectification": "Administrierende Personen berichtigen die Konfiguration.",
-        "restriction": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Konfiguration", "planned_processing": "Einschränkung", "missing_decision": "Nicht definiert.", "reason": "Kein Personenbezug.", "technical_impact": "Kein Pfad erforderlich.", "privacy_preserving_alternative": "Link deaktivieren.", "responsible_party": "ungeklärt", "blocking": false},
-        "erasure_or_anonymization": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Konfiguration", "planned_processing": "Löschung", "missing_decision": "Nicht definiert.", "reason": "Kein Personenbezug.", "technical_impact": "Keine automatische Löschung.", "privacy_preserving_alternative": "Eintrag entfernen.", "responsible_party": "ungeklärt", "blocking": false}
+        "restriction": "Nicht einschlägig: kein Personenbezug (Suite-Konfiguration).",
+        "erasure_or_anonymization": "Nicht einschlägig: kein Personenbezug; Einstellungen werden mit Deaktivierung der App entfernt."
       },
       "international_transfers": "Externe Links können auf Drittland-Dienste verweisen; die App übermittelt selbst keine Daten an Drittländer.",
       "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
