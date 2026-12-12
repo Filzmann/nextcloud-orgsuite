@@ -57,10 +57,16 @@ final class SuiteAssetsListener implements IEventListener {
         }
         $configuration = $this->externalLinks->configuration($this->targets->keysBySuite());
 
-        return [
-            'flz' => ['label' => $this->labels->flzNavigationLabel(), 'items' => $this->orderedItems('flz', $user, $configuration)],
-            'br' => ['label' => $this->labels->brNavigationLabel(), 'items' => $this->orderedItems('br', $user, $configuration)],
-        ];
+        $navigation = [];
+        foreach (['flz', 'br', 'ds'] as $suite) {
+            $navigationLabel = match ($suite) {
+                'flz' => $this->labels->flzNavigationLabel(),
+                'br' => $this->labels->brNavigationLabel(),
+                default => $this->labels->dsNavigationLabel(),
+            };
+            $navigation[$suite] = ['label' => $navigationLabel, 'items' => $this->orderedItems($suite, $user, $configuration)];
+        }
+        return $navigation;
     }
 
     /** @param array{links:list<array<string,mixed>>,order:array{flz:list<string>,br:list<string>}} $configuration

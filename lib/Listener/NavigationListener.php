@@ -50,6 +50,7 @@ final class NavigationListener implements IEventListener {
 
         $this->addEntryWhenAvailable('flz', $this->labels->flzLabel(), 80, $user);
         $this->addEntryWhenAvailable('br', $this->labels->brLabel(), 81, $user);
+        $this->addEntryWhenAvailable('ds', $this->labels->dsLabel(), 82, $user);
     }
 
     private function addEntryWhenAvailable(string $suite, string $name, int $order, IUser $user): void {

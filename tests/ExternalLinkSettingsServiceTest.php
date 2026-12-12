@@ -28,13 +28,14 @@ namespace {
     $service = new ExternalLinkSettingsService($config);
 
     assertSameValue([], $service->all(), 'Eine leere Konfiguration muss eine leere Linkliste liefern.');
-    $internal = ['flz' => ['app:flzcalendar', 'app:flzplaner'], 'br' => ['app:brtop']];
+    $internal = ['flz' => ['app:flzcalendar', 'app:flzplaner'], 'br' => ['app:brtop'], 'ds' => ['app:flz_permission_matrix']];
     $savedConfiguration = $service->saveConfiguration([
         ['id' => 'flz-handbuch', 'suite' => 'flz', 'label' => 'FLZ-Handbuch', 'url' => 'https://docs.example.test/flz', 'active' => true, 'openMode' => 'same'],
         ['id' => 'br-portal', 'suite' => 'br', 'label' => ' BR-Portal ', 'url' => 'https://portal.example.test/br', 'active' => false, 'openMode' => 'new'],
     ], [
         'flz' => ['external:flz-handbuch', 'app:flzplaner', 'app:flzcalendar'],
         'br' => ['app:brtop', 'external:br-portal'],
+        'ds' => ['app:flz_permission_matrix'],
     ], $internal);
     $saved = $savedConfiguration['links'];
     assertSameValue('BR-Portal', $saved[1]['label'] ?? null, 'Bezeichnungen werden normalisiert.');
@@ -122,10 +123,16 @@ namespace {
 
     $config->values['orgsuite']['external_links'] = json_encode(['version' => 1, 'links' => [], 'order' => ['flz' => 'kaputt', 'br' => []]], JSON_THROW_ON_ERROR);
     assertSameValue([], $service->all(), 'Eine beschädigte atomare Reihenfolge muss ohne sichtbare Links fehlschlagen.');
-    assertSameValue(['flz' => ['app:flzcalendar', 'app:flzplaner'], 'br' => ['app:brtop']], $service->configuration($internal)['order'], 'Eine beschädigte atomare Reihenfolge fällt auf die interne Standardreihenfolge zurück.');
+    assertSameValue(['flz' => ['app:flzcalendar', 'app:flzplaner'], 'br' => ['app:brtop'], 'ds' => ['app:flz_permission_matrix']], $service->configuration($internal)['order'], 'Eine beschädigte atomare Reihenfolge fällt auf die interne Standardreihenfolge zurück.');
 
     $config->values['orgsuite']['external_links'] = json_encode(['version' => 2, 'links' => [], 'order' => ['flz' => [], 'br' => []]], JSON_THROW_ON_ERROR);
     assertSameValue([], $service->all(), 'Eine unbekannte Konfigurationsversion muss ohne sichtbare Links fehlschlagen.');
+
+    // Migration: gespeicherte Reihenfolge ohne ds-Schlüssel (vor dem DS-Suite-Update) bleibt gültig.
+    $config->values['orgsuite']['external_links'] = json_encode(['version' => 1, 'links' => [], 'order' => ['flz' => ['app:flzcalendar'], 'br' => []]], JSON_THROW_ON_ERROR);
+    $migrated = $service->configuration($internal);
+    assertSameValue(['app:flzcalendar', 'app:flzplaner'], $migrated['order']['flz'] ?? null, 'Eine alte Reihenfolge ohne ds-Schlüssel muss für flz erhalten bleiben.');
+    assertSameValue(['app:flz_permission_matrix'], $migrated['order']['ds'] ?? null, 'Die ds-Standardreihenfolge muss aus den internen Schlüsseln ergänzt werden.');
 
     echo "OrgSuite external link settings service tests passed\n";
 }

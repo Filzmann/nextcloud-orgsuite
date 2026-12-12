@@ -39,6 +39,7 @@ namespace {
     $state = $availability->availability();
     assertSameValue(true, $state['flz'], 'FLZ ist verfügbar, sobald eine FLZ-Katalog-App installiert ist.');
     assertSameValue(false, $state['br'], 'BR ist nicht verfügbar, solange keine BR-Katalog-App installiert ist.');
+    assertSameValue(false, $state['ds'], 'DS ist nicht verfügbar, solange keine DS-Katalog-App installiert ist.');
     assertSameValue(true, $availability->isSuiteAvailable('flz'), 'isSuiteAvailable folgt der Installationsprüfung.');
     assertSameValue(false, $availability->isSuiteAvailable('br'), 'isSuiteAvailable ist false ohne installierte Katalog-App.');
     assertSameValue(false, $availability->isSuiteAvailable('unbekannt'), 'Unbekannte Suites sind nie verfügbar.');
@@ -49,7 +50,7 @@ namespace {
     assertSameValue(true, $state['br'], 'BR ist verfügbar, sobald eine BR-Katalog-App installiert ist.');
 
     $apps->installed = [];
-    assertSameValue(['flz' => false, 'br' => false], $availability->availability(), 'Ohne installierte Katalog-Apps ist keine Suite verfügbar.');
+    assertSameValue(['flz' => false, 'br' => false, 'ds' => false], $availability->availability(), 'Ohne installierte Katalog-Apps ist keine Suite verfügbar.');
 
     echo "OrgSuite availability service tests passed\n";
 }

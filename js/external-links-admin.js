@@ -42,7 +42,7 @@
         const form = document.createElement('form');
         const toolbar = document.createElement('div');
         toolbar.className = 'orgsuite-external-toolbar';
-        toolbar.append(addButton('flz', translate('orgsuite', 'Filzmann-Link hinzufügen')), addButton('br', translate('orgsuite', 'BR-Link hinzufügen')));
+        toolbar.append(addButton('flz', translate('orgsuite', 'Filzmann-Link hinzufügen')), addButton('br', translate('orgsuite', 'BR-Link hinzufügen')), addButton('ds', translate('orgsuite', 'Datenschutz-Link hinzufügen')));
         const list = document.createElement('div');
         list.className = 'orgsuite-external-list';
         const save = document.createElement('button');
@@ -139,7 +139,7 @@
             }
 
             actions.append(actionButton('remove-link', translate('orgsuite', 'Entfernen')));
-            const suiteControl = select('suite', item.link.suite, [['flz', 'Filzmann'], ['br', 'BR']]);
+            const suiteControl = select('suite', item.link.suite, [['flz', 'Filzmann'], ['br', 'BR'], ['ds', 'Datenschutz']]);
             const active = input('active', '', {type: 'checkbox', checked: item.link.active === true});
             const activeLabel = fieldLabel(translate('orgsuite', 'Aktiv'), active);
             activeLabel.className = 'orgsuite-external-active';
@@ -157,7 +157,7 @@
 
         function render(focusKey = '', focusLabel = false) {
             const content = [];
-            for (const [suite, title] of [['flz', 'Filzmann'], ['br', 'BR']]) {
+            for (const [suite, title] of [['flz', 'Filzmann'], ['br', 'BR'], ['ds', 'Datenschutz']]) {
                 const suiteHeading = document.createElement('h3');
                 suiteHeading.textContent = translate('orgsuite', '{suite}-Menü', {suite: title});
                 const suiteList = document.createElement('div');
@@ -178,12 +178,13 @@
         function applyState(data) {
             links = Array.isArray(data.links) ? data.links : [];
             targets = Array.isArray(data.targets) ? data.targets : [];
-            const available = {
-                flz: [...targets.filter(target => target.suite === 'flz').map(target => target.key), ...links.filter(link => link.suite === 'flz').map(link => externalKey(link.id))],
-                br: [...targets.filter(target => target.suite === 'br').map(target => target.key), ...links.filter(link => link.suite === 'br').map(link => externalKey(link.id))],
-            };
-            order = {flz: [], br: []};
-            for (const suite of ['flz', 'br']) {
+            const available = {};
+            order = {};
+            for (const suite of ['flz', 'br', 'ds']) {
+                available[suite] = [...targets.filter(target => target.suite === suite).map(target => target.key), ...links.filter(link => link.suite === suite).map(link => externalKey(link.id))];
+                order[suite] = [];
+            }
+            for (const suite of ['flz', 'br', 'ds']) {
                 const configured = Array.isArray(data.order?.[suite]) ? data.order[suite] : [];
                 order[suite] = configured.filter((key, index) => available[suite].includes(key) && configured.indexOf(key) === index);
                 for (const key of available[suite]) if (!order[suite].includes(key)) order[suite].push(key);
@@ -264,7 +265,7 @@
             const item = event.target.closest('[data-link-id]');
             const link = links.find(candidate => candidate.id === item?.dataset.linkId);
             const nextSuite = event.target.value;
-            if (!link || !['flz', 'br'].includes(nextSuite) || link.suite === nextSuite) return;
+            if (!link || !['flz', 'br', 'ds'].includes(nextSuite) || link.suite === nextSuite) return;
             const key = externalKey(link.id);
             order[link.suite] = order[link.suite].filter(candidate => candidate !== key);
             link.suite = nextSuite;

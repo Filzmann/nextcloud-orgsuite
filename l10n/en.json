@@ -87,6 +87,10 @@
   "App-Icons": "App icons",
   "Pro Suite kann ein eigenes Icon hochgeladen werden; ohne Upload wird das Monogramm aus der Menübezeichnung verwendet. Die Einstellungen einer Suite sind nur sichtbar, wenn Apps dieser Suite installiert sind.": "Each suite can have its own icon uploaded; without an upload the monogram from the menu label is used. A suite's settings are only visible when apps of that suite are installed.",
   "Icon-Einstellungen erscheinen, sobald Apps einer Suite installiert sind.": "Icon settings appear once apps of a suite are installed.",
-  "Icon-Einstellungen konnten nicht geladen werden.": "Icon settings could not be loaded."
+  "Icon-Einstellungen konnten nicht geladen werden.": "Icon settings could not be loaded.",
+  "Datenschutz-Menübezeichnung": "Data protection menu label",
+  "Datenschutz-Link hinzufügen": "Add data protection link",
+  "Die Bezeichnungen erscheinen im Nextcloud-Appmenü, benennen die gemeinsamen Quermenüs und liefern die Buchstaben-Monogramme der App-Icons (z. B. Ambulante Dienste als AD). Ohne individuelle Bezeichnung bleiben die Icons FLZ, BR bzw. DS.": "The labels appear in the Nextcloud app menu, name the shared cross menus and provide the letter monograms for the app icons (e.g. Ambulante Dienste as AD). Without a custom label, the icons remain FLZ, BR or DS.",
+  "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-/Datenschutz-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.": "When disabled, OrgSuite registers no FLZ/BR/data-protection entries in the Nextcloud app menu; the apps then show their own main navigation entries."
  }
 }

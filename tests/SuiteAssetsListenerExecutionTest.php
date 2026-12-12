@@ -95,6 +95,12 @@ namespace {
     if (array_column($navigation['br']['items'] ?? [], 'app') !== ['orgsuite-external-br-portal', 'brtop']) {
         throw new RuntimeException('Der aktive externe BR-Link fehlt.');
     }
+    if (($navigation['ds']['label'] ?? null) !== 'Datenschutz-Anwendungen') {
+        throw new RuntimeException('Die DS-Standard-Menübezeichnung fehlt.');
+    }
+    if (array_column($navigation['ds']['items'] ?? [], 'app') !== []) {
+        throw new RuntimeException('DS-Menü darf ohne aktivierte DS-Apps keine internen Ziele liefern.');
+    }
 
     $loggedOut = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
     $anonymousState = new class implements IInitialState {
@@ -124,7 +130,7 @@ namespace {
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
     (new SuiteAssetsListener($targets, $allApps, $session, $url, $allState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
-    foreach (['flz', 'br'] as $suiteKey) {
+    foreach (['flz', 'br', 'ds'] as $suiteKey) {
         foreach ($allState->states['suite-navigation'][$suiteKey]['items'] ?? [] as $item) {
             if (($item['external'] ?? false) !== true && str_contains((string)($item['href'] ?? ''), '#')) {
                 throw new RuntimeException('Interne Menü-href darf keine #-Notation enthalten (linkToRoute liefert sonst leere href): ' . ($item['app'] ?? '?'));

@@ -43,6 +43,12 @@ final class EntryController extends Controller {
         return $this->redirectToSuite('br');
     }
 
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function ds(): RedirectResponse|NotFoundResponse {
+        return $this->redirectToSuite('ds');
+    }
+
     private function redirectToSuite(string $suite): RedirectResponse|NotFoundResponse {
         $user = $this->userSession->getUser();
         if ($user === null) {

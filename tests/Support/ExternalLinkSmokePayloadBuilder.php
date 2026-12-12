@@ -11,15 +11,18 @@ final class ExternalLinkSmokePayloadBuilder {
     /**
      * @param array<mixed> $settings
      * @param list<array<string,mixed>> $links
-     * @return array{links:list<array<string,mixed>>,order:array{flz:list<string>,br:list<string>}}
+     * @return array{links:list<array<string,mixed>>,order:array<string,list<string>>}
      */
     public static function replaceLinks(array $settings, array $links): array {
         $order = $settings['order'] ?? null;
-        if (!is_array($order) || !is_array($order['flz'] ?? null) || !is_array($order['br'] ?? null)) {
-            throw new InvalidArgumentException('Der gelesene Smoke-Ausgangsstand besitzt keine Menüreihenfolge.');
+        $suites = ['flz', 'br', 'ds'];
+        foreach ($suites as $suite) {
+            if (!is_array($order) || !is_array($order[$suite] ?? null)) {
+                throw new InvalidArgumentException('Der gelesene Smoke-Ausgangsstand besitzt keine Menüreihenfolge.');
+            }
         }
 
-        $replacementKeys = ['flz' => [], 'br' => []];
+        $replacementKeys = array_fill_keys($suites, []);
         foreach ($links as $link) {
             $suite = $link['suite'] ?? null;
             $id = $link['id'] ?? null;
@@ -29,8 +32,8 @@ final class ExternalLinkSmokePayloadBuilder {
             $replacementKeys[$suite][] = 'external:' . $id;
         }
 
-        $resultOrder = ['flz' => [], 'br' => []];
-        foreach (['flz', 'br'] as $suite) {
+        $resultOrder = array_fill_keys($suites, []);
+        foreach ($suites as $suite) {
             $internalKeys = array_values(array_filter(
                 $order[$suite],
                 static fn(mixed $key): bool => is_string($key) && !str_starts_with($key, 'external:'),

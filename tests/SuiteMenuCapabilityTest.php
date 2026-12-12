@@ -24,8 +24,9 @@ namespace {
 
     $targets = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $expectedMenuApps = [
-        'flz' => ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_permission_matrix', 'flz_data_protection', 'flz_kapazitaet'],
+        'flz' => ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
         'br' => ['brtop', 'brstunden', 'brsprechstundenbuch'],
+        'ds' => ['flz_permission_matrix', 'flz_data_protection'],
     ];
 
     $capability = new SuiteMenuCapability(new SuiteMenuSettingsService($config), $targets);

@@ -32,6 +32,7 @@ namespace {
     assertSameValue(false, $labels->hasCustomFlzLabel(), 'Ohne gespeicherte Bezeichnung darf keine individuelle Marke angenommen werden.');
     assertSameValue('FLZ', $icons->lettersForSuite('flz'), 'Ohne Organisationsnamen muss FLZ als Fallback erscheinen.');
     assertSameValue('BR', $icons->lettersForSuite('br'), 'Ohne Gremien-Bezeichnung muss BR als Fallback erscheinen.');
+    assertSameValue('DS', $icons->lettersForSuite('ds'), 'Ohne Datenschutz-Bezeichnung muss DS als Fallback erscheinen.');
 
     // Die BR-Suite ist für andere Gremien öffnenbar: eigene Bezeichnung liefert eigenes Monogramm.
     $labels->saveBrLabel('Personalrat ambulante dienste');
@@ -75,6 +76,7 @@ namespace {
     $labels->saveFlzLabel('Alpha Beta Gamma');
     if (!str_contains($icons->svg('flz'), 'font-size="9"')) throw new RuntimeException('Drei Buchstaben müssen mit 9px gerendert werden.');
     if (!str_contains($icons->svg('br'), '>BR</text>')) throw new RuntimeException('Das BR-Icon muss BR zeigen.');
+    if (!str_contains($icons->svg('ds'), '>DS</text>')) throw new RuntimeException('Das DS-Icon muss DS zeigen.');
 
     echo "OrgSuite icon service tests passed\n";
 }

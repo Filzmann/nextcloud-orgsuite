@@ -130,7 +130,7 @@
         {
             "id": "flz_permission_matrix",
             "kind": "product",
-            "suite": "flz",
+            "suite": "ds",
             "order": 91,
             "route": "flz_permission_matrix.page.index",
             "productLabel": "Berechtigungsmatrix",
@@ -144,7 +144,7 @@
         {
             "id": "flz_data_protection",
             "kind": "product",
-            "suite": "flz",
+            "suite": "ds",
             "order": 92,
             "route": "flz_data_protection.page.index",
             "productLabel": "Datenschutz",

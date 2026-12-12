@@ -25,6 +25,7 @@ final class SuiteIconUploadService {
     public const SUITES = [
         'flz',
         'br',
+        'ds',
     ];
     private const FOLDER = 'icons';
     private const EXTENSIONS = [

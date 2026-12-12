@@ -16,6 +16,7 @@ final class SuiteAvailabilityService {
     public const SUITES = [
         'flz',
         'br',
+        'ds',
     ];
 
     public function __construct(
@@ -24,7 +25,7 @@ final class SuiteAvailabilityService {
     ) {
     }
 
-    /** @return array{flz: bool, br: bool} */
+    /** @return array{flz: bool, br: bool, ds: bool} */
     public function availability(): array {
         $result = [];
         foreach (self::SUITES as $suite) {

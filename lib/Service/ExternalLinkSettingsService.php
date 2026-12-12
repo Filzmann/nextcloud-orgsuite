@@ -12,6 +12,7 @@ use Psr\Log\LoggerInterface;
 /** Persistiert die vollständig validierte, geordnete Liste zusätzlicher FLZ-/BR-Menülinks. */
 final class ExternalLinkSettingsService {
     private const KEY = 'external_links';
+    private const SUITES = ['flz', 'br', 'ds'];
     private const VERSION = 1;
     private const MAX_LINKS = 50;
 
@@ -24,7 +25,7 @@ final class ExternalLinkSettingsService {
 
     /** @return list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}> */
     public function activeForSuite(string $suite): array {
-        if (!in_array($suite, ['flz', 'br'], true)) return [];
+        if (!in_array($suite, self::SUITES, true)) return [];
         return array_values(array_filter(
             $this->all(),
             static fn(array $link): bool => $link['suite'] === $suite && $link['active'],
@@ -34,8 +35,8 @@ final class ExternalLinkSettingsService {
     /**
      * @param array<mixed> $links
      * @param array<mixed> $order
-     * @param array{flz:list<string>,br:list<string>} $internalKeys
-     * @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array{flz:list<string>,br:list<string>}}
+     * @param array<string,list<string>> $internalKeys
+     * @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array<string,list<string>>}
      */
     public function saveConfiguration(array $links, array $order, array $internalKeys): array {
         $normalizedLinks = $this->normalize($links);
@@ -47,8 +48,8 @@ final class ExternalLinkSettingsService {
     }
 
     /**
-     * @param array{flz:list<string>,br:list<string>} $internalKeys
-     * @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array{flz:list<string>,br:list<string>}}
+     * @param array<string,list<string>> $internalKeys
+     * @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array<string,list<string>>}
      */
     public function configuration(array $internalKeys): array {
         $snapshot = $this->readSnapshot();
@@ -56,11 +57,17 @@ final class ExternalLinkSettingsService {
         $available = $this->availableKeys($internalKeys, $links);
         return [
             'links' => $links,
-            'order' => [
-                'flz' => $this->mergeOrder($snapshot['order']['flz'], $available['flz']),
-                'br' => $this->mergeOrder($snapshot['order']['br'], $available['br']),
-            ],
+            'order' => $this->mergeOrders($snapshot['order'], $available),
         ];
+    }
+
+    /** @param array<string, list<string>> $stored @param array<string, list<string>> $available @return array<string, list<string>> */
+    private function mergeOrders(array $stored, array $available): array {
+        $result = [];
+        foreach (self::SUITES as $suite) {
+            $result[$suite] = $this->mergeOrder($stored[$suite] ?? [], $available[$suite] ?? []);
+        }
+        return $result;
     }
 
     /** @param list<string> $stored @param list<string> $availableKeys @return list<string> */
@@ -94,7 +101,7 @@ final class ExternalLinkSettingsService {
             if (preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/D', $id) !== 1 || isset($ids[$id])) {
                 throw new InvalidArgumentException('Die ID eines externen Suite-Links ist ungültig oder doppelt.');
             }
-            if (!in_array($suite, ['flz', 'br'], true)) {
+            if (!in_array($suite, self::SUITES, true)) {
                 throw new InvalidArgumentException('Die Suite eines externen Links ist ungültig.');
             }
             $labelLength = preg_match_all('/./us', $label, $characters);
@@ -122,17 +129,17 @@ final class ExternalLinkSettingsService {
 
     /**
      * @param array<mixed> $order
-     * @param array{flz:list<string>,br:list<string>} $internalKeys
+     * @param array<string,list<string>> $internalKeys
      * @param list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}> $links
-     * @return array{flz:list<string>,br:list<string>}
+     * @return array<string,list<string>>
      */
     private function normalizeOrder(array $order, array $internalKeys, array $links): array {
         $available = $this->availableKeys($internalKeys, $links);
-        $result = ['flz' => [], 'br' => []];
-        if (array_diff(array_keys($order), ['flz', 'br']) !== [] || !isset($order['flz'], $order['br'])) {
+        $result = array_fill_keys(self::SUITES, []);
+        if (array_diff(array_keys($order), self::SUITES) !== [] || array_diff(self::SUITES, array_keys($order)) !== []) {
             throw new InvalidArgumentException('Die gemeinsame Menüreihenfolge ist unvollständig.');
         }
-        foreach (['flz', 'br'] as $suite) {
+        foreach (self::SUITES as $suite) {
             if (!is_array($order[$suite]) || !array_is_list($order[$suite])) {
                 throw new InvalidArgumentException('Die gemeinsame Menüreihenfolge ist ungültig.');
             }
@@ -158,33 +165,35 @@ final class ExternalLinkSettingsService {
     }
 
     /**
-     * @param array{flz:list<string>,br:list<string>} $internalKeys
+     * @param array<string,list<string>> $internalKeys
      * @param list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}> $links
-     * @return array{flz:list<string>,br:list<string>}
+     * @return array<string,list<string>>
      */
     private function availableKeys(array $internalKeys, array $links): array {
-        $available = ['flz' => array_values($internalKeys['flz'] ?? []), 'br' => array_values($internalKeys['br'] ?? [])];
+        $available = [];
+        foreach (self::SUITES as $suite) $available[$suite] = array_values($internalKeys[$suite] ?? []);
         foreach ($links as $link) $available[$link['suite']][] = 'external:' . $link['id'];
         return $available;
     }
 
-    /** @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array{flz:list<string>,br:list<string>}} */
+    /** @return array{links:list<array{id:string,suite:string,label:string,url:string,active:bool,openMode:string}>,order:array<string,list<string>>} */
     private function readSnapshot(): array {
         $raw = $this->config->getValueString(Application::APP_ID, self::KEY, '');
-        if ($raw === '') return ['links' => [], 'order' => ['flz' => [], 'br' => []]];
+        if ($raw === '') return ['links' => [], 'order' => array_fill_keys(self::SUITES, [])];
         try {
             $decoded = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
             if (!is_array($decoded)) throw new InvalidArgumentException('Ungültige Navigationskonfiguration.');
             if (array_is_list($decoded)) {
-                return ['links' => $this->normalize($decoded), 'order' => ['flz' => [], 'br' => []]];
+                return ['links' => $this->normalize($decoded), 'order' => array_fill_keys(self::SUITES, [])];
             }
             if (($decoded['version'] ?? null) !== self::VERSION || !is_array($decoded['links'] ?? null) || !is_array($decoded['order'] ?? null)) {
                 throw new InvalidArgumentException('Unbekannte oder unvollständige Navigationskonfiguration.');
             }
-            $order = ['flz' => [], 'br' => []];
-            $seen = ['flz' => [], 'br' => []];
-            foreach (['flz', 'br'] as $suite) {
-                $keys = $decoded['order'][$suite] ?? null;
+            $order = array_fill_keys(self::SUITES, []);
+            $seen = array_fill_keys(self::SUITES, []);
+            foreach (self::SUITES as $suite) {
+                // Suiten ohne gespeicherten Schlüssel (z. B. ds vor dem Suite-Update) fallen auf die leere Reihenfolge zurück.
+                $keys = $decoded['order'][$suite] ?? [];
                 if (!is_array($keys) || !array_is_list($keys)) throw new InvalidArgumentException('Ungültige Reihenfolge.');
                 foreach ($keys as $key) {
                     if (!is_string($key) || isset($seen[$suite][$key])) throw new InvalidArgumentException('Ungültige Reihenfolge.');
@@ -195,7 +204,7 @@ final class ExternalLinkSettingsService {
             return ['links' => $this->normalize($decoded['links']), 'order' => $order];
         } catch (\Throwable $error) {
             $this->logger?->error('Die atomare OrgSuite-Navigationskonfiguration ist ungültig.', ['exception' => $error]);
-            return ['links' => [], 'order' => ['flz' => [], 'br' => []]];
+            return ['links' => [], 'order' => array_fill_keys(self::SUITES, [])];
         }
     }
 

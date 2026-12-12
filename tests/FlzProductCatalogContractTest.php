@@ -20,9 +20,14 @@ assertSameValue(
     'Produktliste muss nach Katalogreihenfolge sortiert sein.'
 );
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_permission_matrix', 'flz_data_protection'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
     array_column($catalog->menuProducts('flz'), 'id'),
-    'Menüprodukte: alle FLZ-Produkte außer flz_organization (admin-only, menü-frei, MKT-SUITE-02).'
+    'FLZ-Menüprodukte: alle FLZ-Produkte außer flz_organization (admin-only, menü-frei) und außer den Governance-Apps der Datenschutz-Suite.'
+);
+assertSameValue(
+    ['flz_permission_matrix', 'flz_data_protection'],
+    array_column($catalog->menuProducts('ds'), 'id'),
+    'DS-Menüprodukte: Berechtigungsmatrix und Datenschutz-App bilden die Datenschutz-Suite.'
 );
 assertSameValue(
     ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],

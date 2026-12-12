@@ -10,7 +10,7 @@ use OCP\Capabilities\ICapability;
 
 /**
  * Veröffentlicht den instanzweiten Suite-Menü-Schalter als Capability.
- * Vertrag: ['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>}]] —
+ * Vertrag: ['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>,ds:list<string>}]] —
  * Fachapps registrieren ihre eigene Hauptnavigation, wenn menu_enabled === false ODER die eigene
  * App-ID nicht in menu_apps ihrer Suite steht (Fallback, damit Menüziele nicht still verschwinden).
  * menu_apps listet die Katalog-Menüziele; die pro-Nutzer-Sichtbarkeit filtert jede App selbst.
