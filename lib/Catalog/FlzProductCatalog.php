@@ -172,9 +172,10 @@ final class FlzProductCatalog {
                 if (!is_string($entry['suite']) || $entry['suite'] === ''
                     || !is_int($entry['order']) || $entry['order'] < 0
                     || !is_string($entry['route']) || !str_starts_with($entry['route'], $id . '.')
+                    || preg_match('/^[a-z0-9_]+(\.[a-z0-9_]+){2}$/', $entry['route']) !== 1
                     || !is_string($entry['productLabel']) || $entry['productLabel'] === ''
                     || !is_string($entry['navigationLabel']) || $entry['navigationLabel'] === '') {
-                    throw new UnexpectedValueException("Fachprodukt {$id} besitzt ungültige Navigationsdaten.");
+                    throw new UnexpectedValueException("Fachprodukt {$id} besitzt ungültige Navigationsdaten (Route muss app.controller.action in Punktnotation sein).");
                 }
                 // Produkt: website muss null oder gültige HTTPS-URL sein
                 if (($entry['website'] ?? null) !== null) {

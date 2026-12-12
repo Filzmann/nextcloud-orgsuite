@@ -116,6 +116,22 @@ namespace {
         throw new RuntimeException('Fehlender Katalog erzeugt andere als die unabhängig validierten externen FLZ-Menüdaten.');
     }
 
+    $allApps = new class implements IAppManager {
+        public function isEnabledForUser($appId, $user = null): bool { return true; }
+    };
+    $allState = new class implements IInitialState {
+        public array $states = [];
+        public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
+    };
+    (new SuiteAssetsListener($targets, $allApps, $session, $url, $allState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    foreach (['flz', 'br'] as $suiteKey) {
+        foreach ($allState->states['suite-navigation'][$suiteKey]['items'] ?? [] as $item) {
+            if (($item['external'] ?? false) !== true && str_contains((string)($item['href'] ?? ''), '#')) {
+                throw new RuntimeException('Interne Menü-href darf keine #-Notation enthalten (linkToRoute liefert sonst leere href): ' . ($item['app'] ?? '?'));
+            }
+        }
+    }
+
     // menu_enabled switch tests
 
     // Test menu_enabled=0: No assets should be loaded
