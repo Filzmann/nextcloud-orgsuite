@@ -38,6 +38,11 @@ assertSameValue(
 assertThrows(static fn() => $catalog->productBundleAppIds('flzbqplanung'), InvalidArgumentException::class, 'flzbqplanung darf vor der Releasefreigabe kein Produktbundle besitzen.');
 assertSameValue('flzcalendar.page.index', $catalog->product('flzcalendar')['route'], 'Produktabfrage muss den Katalogeintrag liefern.');
 assertThrows(static fn() => $catalog->product('unbekannt'), InvalidArgumentException::class, 'Unbekannte Produkte müssen abgelehnt werden.');
+foreach ($catalog->products() as $catalogProduct) {
+    if (!preg_match('/^[a-z0-9_]+\.[a-z0-9_]+\.[a-z0-9_]+$/', (string)$catalogProduct['route'])) {
+        throw new RuntimeException('Katalogroute muss app.controller.action in Punktnotation sein (linkToRoute mit # liefert leere href): ' . $catalogProduct['id'] . ' => ' . $catalogProduct['route']);
+    }
+}
 
 // definition(): Datei nicht verfügbar
 assertThrows(static fn() => (new FlzProductCatalog('/nicht/vorhanden.json'))->entries(), UnexpectedValueException::class, 'Fehlende Katalogdatei muss eine Ausnahme werfen.');
@@ -74,6 +79,9 @@ $product = ['id' => 'flztest', 'kind' => 'product', 'suite' => 'flz', 'order' =>
 $badRoute = $base;
 $badRoute['entries'][] = array_merge($product, ['route' => 'andere.page.index']);
 assertThrows(static fn() => FlzProductCatalog::validate($badRoute), UnexpectedValueException::class, 'Produktrouten müssen mit der App-ID beginnen.');
+$hashRoute = $base;
+$hashRoute['entries'][] = array_merge($product, ['route' => 'flztest.page#index']);
+assertThrows(static fn() => FlzProductCatalog::validate($hashRoute), UnexpectedValueException::class, 'Produktrouten in #-Notation müssen abgelehnt werden (linkToRoute erwartet app.controller.action).');
 $unknownKind = $base;
 $unknownKind['entries'][] = array_merge($product, ['kind' => 'spezial']);
 assertThrows(static fn() => FlzProductCatalog::validate($unknownKind), UnexpectedValueException::class, 'Unbekannte Produktarten müssen abgelehnt werden.');
