@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace OCA\OrgSuite\AppInfo;
 
+use OC\CapabilitiesManager;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\OrgSuite\Capability\SuiteMenuCapability;
 use OCA\OrgSuite\Privacy\OrgSuiteProcessingMetadataProviderListener;
+use OCA\OrgSuite\Service\ProductFamilyReader;
 
 use OCA\OrgSuite\Listener\NavigationListener;
 use OCA\OrgSuite\Listener\SuiteAssetsListener;
@@ -16,6 +18,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+use Throwable;
 
 /**
  * Zweck: Registriert die gemeinsamen FLZ- und BR-Einstiege im Nextcloud-Appmenue.
@@ -33,6 +36,15 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, NavigationListener::class);
         $context->registerEventListener(BeforeTemplateRenderedEvent::class, SuiteAssetsListener::class);
         $context->registerCapability(SuiteMenuCapability::class);
+        // ProductFamily-V1: Menüziele werden aus den Capabilities der Apps gelesen.
+        $context->registerService(ProductFamilyReader::class, static function ($c): ProductFamilyReader {
+            try {
+                $capabilities = $c->get(CapabilitiesManager::class);
+            } catch (Throwable) {
+                $capabilities = null;
+            }
+            return new ProductFamilyReader($capabilities);
+        });
     }
 
     public function boot(IBootContext $context): void {

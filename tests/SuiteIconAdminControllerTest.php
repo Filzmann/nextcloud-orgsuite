@@ -163,7 +163,7 @@ namespace {
         public function isEnabledForUser($appId, $user = null): bool { return false; }
         public function isInstalled($appId): bool { return in_array($appId, $this->installed, true); }
     };
-    $catalog = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $availability = new SuiteAvailabilityService($apps, $catalog);
     $factory = new FakeIconAppDataFactory();
     $uploads = new SuiteIconUploadService($factory);

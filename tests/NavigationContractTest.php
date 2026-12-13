@@ -37,8 +37,8 @@ foreach ([$listener, $controller] as $consumer) {
         throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig aus dem gemeinsamen Zielkatalog konsumiert.');
     }
 }
-foreach (['FlzProductCatalog', 'menuProducts($suite)'] as $catalogContract) {
-    if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("FLZ-Produktkatalog fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
+foreach (['ProductFamilyReader', 'menuTargetsByFamily'] as $catalogContract) {
+    if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("ProductFamily-V1-Quelle fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
 }
 foreach (['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment'] as $appId) {
     if (str_contains($listener, "'{$appId}'") || str_contains($controller, "'app' => '{$appId}'")) {

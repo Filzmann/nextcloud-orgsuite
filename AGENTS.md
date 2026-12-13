@@ -23,10 +23,16 @@ OrgSuite stellt genau zwei Haupteinstiege im Nextcloud-Appmenue bereit:
   Filzmann Raumplaner, FLZ Recruitment, den BQ-Planer, die
   Akutschichtvermittlung und die Kapazitätsmeldungen. Der BQ-Planer bleibt bis zur Release-Reife durch seine Katalogflags aus
   Auslieferungsbundles ausgeschlossen; Akut gehört zum Suite-/Produktvertrag.
-  Kapazitätsmeldungen wird als zusätzliches Navigationsziel außerhalb des
-  Produktbundle-Katalogs in `SuiteTargetCatalog::FLZ_EXTRA_TARGETS` geführt.
-- `BR` fuer BRTop und BR-Stunden. Die eigenständige Berechtigungsmatrix
-  gehört zum Portfolio IKT/Datenschutz und ist kein OrgSuite-Ziel.
+  Kapazitätsmeldungen ist ein zusätzliches FLZ-Menüziel außerhalb des
+  Produktbundle-Katalogs und wird wie alle Menüziele über die app-lokale
+  ProductFamily-V1-Capability der App deklariert (ProductFamily V1, Parent
+  `docs/architecture.md`); OrgSuite liest sie über `ProductFamilyReader` aus
+  und führt keine eigene Zielliste.
+- `BR` fuer BRTop und BR-Stunden (ebenfalls per ProductFamily-V1-Capability
+  deklariert). Die eigenständige Berechtigungsmatrix
+  gehört zum Portfolio IKT/Datenschutz und ist als Suite `ds` mit der
+  Datenschutz-App ebenfalls per Capability registriert, kein fest
+  verdrahtetes OrgSuite-Ziel.
 
 Die Fachapps bleiben eigenständige Repositories, Datenmodelle und Berechtigungsräume. OrgSuite besitzt keine Fachdaten und erweitert keine fachlichen Rechte. Zielapps erzwingen ihre Berechtigungen weiterhin serverseitig. OrgSuite stellt ab zwei FLZ-Fachprodukten Navigation, gemeinsame Assets und einen Verweis auf die eigenständige Administration von `flz_organization` bereit. Einstellungen, die nur eine Fachapp betreffen, erhalten einen eigenen Adminabschnitt in dieser Fachapp.
 

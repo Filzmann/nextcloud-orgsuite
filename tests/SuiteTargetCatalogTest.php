@@ -7,7 +7,7 @@ namespace {
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use function OCA\OrgSuite\Tests\Support\assertSameValue;
 
-    $targets = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
 
     assertSameValue(
         ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
@@ -36,13 +36,10 @@ namespace {
         'Der Adminbereich erhält sichere, abgeleitete interne Zielmetadaten.',
     );
 
-    $missing = new SuiteTargetCatalog(new FlzProductCatalog(__DIR__ . '/missing-catalog.json'), new \OCA\OrgSuite\Tests\Support\FakeL10N());
-    assertSameValue(
-        [['app' => 'flz_kapazitaet', 'route' => 'flz_kapazitaet.page.index', 'label' => 'Kapazität']],
-        $missing->forSuite('flz'),
-        'Ein fehlender FLZ-Katalog darf nur die explizit deklarierten Extras liefern, keine erfundenen Ziele.',
-    );
-    assertSameValue([], $missing->forSuite('ds'), 'Ein fehlender Katalog darf keine DS-Ziele erfinden.');
+    $missing = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    assertSameValue([], $missing->forSuite('flz'), 'Ohne ProductFamily-Capabilities darf keine FLZ-Ziele erfinden.');
+    assertSameValue([], $missing->forSuite('ds'), 'Ohne ProductFamily-Capabilities darf keine DS-Ziele erfinden.');
+    assertSameValue([], $missing->forSuite('br'), 'Ohne ProductFamily-Capabilities darf keine BR-Ziele erfinden.');
 
     echo "OrgSuite suite target catalog tests passed\n";
 }

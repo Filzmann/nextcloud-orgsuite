@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace OCA\OrgSuite\Service;
 
-use OCA\OrgSuite\Catalog\FlzProductCatalog;
 use OCP\IL10N;
-use RuntimeException;
 
-/** Kanonische OrgSuite-Projektion der internen FLZ-/BR-/DS-Navigationsziele. */
+/**
+ * Kanonische OrgSuite-Projektion der internen Suite-Navigationsziele.
+ * Die Ziele werden nicht mehr app-lokal in OrgSuite gepflegt, sondern aus den
+ * ProductFamily-V1-Capabilities der aktivierten Apps gelesen (ProductFamilyReader);
+ * die Deklaration (Familie, Label, Reihenfolge, Route, Menü-Flag) liegt in der App.
+ */
 final class SuiteTargetCatalog {
     /** Bekannte Suites: FLZ-Produkte, BR/Gremien, Datenschutz (Matrix + Datenschutz-App). */
     public const SUITES = [
@@ -17,57 +20,22 @@ final class SuiteTargetCatalog {
         'ds',
     ];
 
-    /** @var list<array{app:string,route:string,label:string}> */
-    private const BR_TARGETS = [
-        ['app' => 'brtop', 'route' => 'brtop.page.index', 'label' => 'Sitzungen'],
-        ['app' => 'brstunden', 'route' => 'brstunden.page.index', 'label' => 'Stunden'],
-        ['app' => 'brsprechstundenbuch', 'route' => 'brsprechstundenbuch.page.index', 'label' => 'Sprechstunden'],
-    ];
-
-    /**
-     * Zusätzliche FLZ-Navigationsziele außerhalb des Produktbundle-Katalogs.
-     * Ihre Sichtbarkeit ändert weder Bundle-Zugehörigkeit noch Fachrechte.
-     * @var list<array{app:string,route:string,label:string}>
-     */
-    private const FLZ_EXTRA_TARGETS = [
-        ['app' => 'flz_kapazitaet', 'route' => 'flz_kapazitaet.page.index', 'label' => 'Kapazität'],
-    ];
-
-    public function __construct(private FlzProductCatalog $flzProducts, private IL10N $l10n) {}
+    public function __construct(private ProductFamilyReader $productFamilies, private IL10N $l10n) {}
 
     /** @return list<array{app:string,route:string,label:string}> */
     public function forSuite(string $suite): array {
-        if ($suite === 'br') {
-            return array_map(fn(array $target): array => [...$target, 'label' => $this->l10n->t($target['label'])], self::BR_TARGETS);
-        }
-        if (!in_array($suite, ['flz', 'ds'], true)) {
+        if (!in_array($suite, self::SUITES, true)) {
             return [];
         }
-
-        try {
-            $catalogTargets = array_map(static fn(array $product): array => [
-                'app' => $product['id'],
-                'route' => $product['route'],
-                'label' => $product['navigationLabel'],
-            ], $this->flzProducts->menuProducts($suite));
-        } catch (RuntimeException) {
-            $catalogTargets = [];
-        }
-
-        $targets = [];
-        $seen = [];
-        $extraTargets = $suite === 'flz'
-            ? array_map(fn(array $target): array => [...$target, 'label' => $this->l10n->t($target['label'])], self::FLZ_EXTRA_TARGETS)
-            : [];
-        foreach ([...$catalogTargets, ...$extraTargets] as $target) {
-            if (isset($seen[$target['app']])) continue;
-            $seen[$target['app']] = true;
-            $targets[] = $target;
-        }
-        return $targets;
+        $targets = $this->productFamilies->menuTargetsByFamily()[$suite] ?? [];
+        return array_map(fn(array $target): array => [
+            'app' => $target['app'],
+            'route' => $target['route'],
+            'label' => $this->l10n->t($target['label']),
+        ], $targets);
     }
 
-    /** @return array{flz:list<string>,br:list<string>,ds:list<string>} App-IDs der Menüziele je Suite, abgeleitet aus dem Zielkatalog. */
+    /** @return array{flz:list<string>,br:list<string>,ds:list<string>} App-IDs der Menüziele je Suite, aus den ProductFamily-Capabilities abgeleitet. */
     public function menuAppIdsBySuite(): array {
         $ids = [];
         foreach (self::SUITES as $suite) {

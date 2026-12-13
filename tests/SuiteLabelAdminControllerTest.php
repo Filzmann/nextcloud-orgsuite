@@ -104,7 +104,7 @@ namespace {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName . '/' . ($arguments['suite'] ?? ''); }
     };
     $service = new SuiteLabelSettingsService($config);
-    $availability = new SuiteAvailabilityService($apps, new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
+    $availability = new SuiteAvailabilityService($apps, new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $uploads = new SuiteIconUploadService(new EmptyIconFactory());
 
     $build = static fn(IUserSession $s): SuiteLabelAdminController => new SuiteLabelAdminController($request, $s, $groups, $service, $availability, $uploads, $url, new \OCA\OrgSuite\Tests\Support\FakeL10N());

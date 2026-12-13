@@ -26,3 +26,5 @@ spl_autoload_register(static function (string $class) use ($workspaceRoot, $appR
 });
 
 require_once __DIR__ . '/Support/assertions.php';
+require_once __DIR__ . '/Support/oc-stubs.php';
+require_once __DIR__ . '/Support/ProductFamilyFixtures.php';
