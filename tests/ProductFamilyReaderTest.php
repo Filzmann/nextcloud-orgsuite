@@ -27,6 +27,7 @@ namespace {
     $mixed['bad-family'] = ['product_family' => ['family' => 'x', 'navigationLabel' => 'X', 'order' => 1, 'route' => 'x.y.z', 'menu' => true]];
     $mixed['bad-menu'] = ['product_family' => ['family' => 'flz', 'navigationLabel' => 'X', 'order' => 1, 'route' => 'x.y.z', 'menu' => 'yes']];
     $mixed['no-family'] = ['other' => []];
+    $mixed['non-array-payload'] = 'kaputt';
     $mixed['flzcalendar']['product_family']['order'] = 'früh';
     $reader = new ProductFamilyReader(fakeCapabilitiesManager($mixed));
     $targets = $reader->menuTargetsByFamily();
