@@ -96,7 +96,7 @@ namespace {
     };
     $groups = new class implements IGroupManager { public function isAdmin(string $uid): bool { return $uid === 'admin-user'; } };
     $apps = new class implements IAppManager {
-        public array $installed = ['flzurlaub', 'brtop'];
+        public array $installed = ['flzurlaub', 'brtop', 'flz_permission_matrix'];
         public function isEnabledForUser($appId, $user = null): bool { return false; }
         public function isInstalled($appId): bool { return in_array($appId, $this->installed, true); }
     };
@@ -104,7 +104,7 @@ namespace {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName . '/' . ($arguments['suite'] ?? ''); }
     };
     $service = new SuiteLabelSettingsService($config);
-    $availability = new SuiteAvailabilityService($apps, new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
+    $availability = new SuiteAvailabilityService($apps, new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $uploads = new SuiteIconUploadService(new EmptyIconFactory());
 
     $build = static fn(IUserSession $s): SuiteLabelAdminController => new SuiteLabelAdminController($request, $s, $groups, $service, $availability, $uploads, $url, new \OCA\OrgSuite\Tests\Support\FakeL10N());
@@ -119,9 +119,10 @@ namespace {
     assertSameValue(403, $anonymous->save('Verboten', 'Verboten')->status, 'Anonyme Schreibzugriffe müssen abgewiesen werden.');
 
     $allowed = $build($session($admin));
-    assertSameValue(200, $allowed->save('FLZ Demo', 'Personalrat')->status, 'Admins können gültige Suite-Bezeichnungen speichern.');
+    assertSameValue(200, $allowed->save('FLZ Demo', 'Personalrat', 'Datenschutz X')->status, 'Admins können gültige Suite-Bezeichnungen speichern.');
     assertSameValue('FLZ Demo', $allowed->settings()->data['flzLabel'] ?? null, 'Admins lesen nicht den gespeicherten FLZ-Stand.');
     assertSameValue('Personalrat', $allowed->settings()->data['brLabel'] ?? null, 'Admins lesen nicht den gespeicherten BR-Stand.');
+    assertSameValue('Datenschutz X', $allowed->settings()->data['dsLabel'] ?? null, 'Admins lesen nicht den gespeicherten DS-Stand.');
 
     // settings() meldet pro Suite Verfügbarkeit, Icon-Status und Icon-URL.
     $settings = $allowed->settings()->data['suites'] ?? null;
@@ -140,10 +141,13 @@ namespace {
     // Nicht verfügbare Suite: 400 ohne Side-Effect.
     $apps->installed = ['flzurlaub'];
     $blocked = $allowed->save(null, 'Anderes Gremium');
+    $blockedDs = $allowed->save(null, null, 'Anderes DS');
+    assertSameValue(400, $blockedDs->status, 'Eine nicht verfügbare DS-Suite muss mit 400 abgelehnt werden.');
+    assertSameValue('Datenschutz X', $service->dsLabel(), 'Ein abgelehnter DS-Schreibzugriff hat den gespeicherten DS-Stand verändert.');
     assertSameValue(400, $blocked->status, 'Eine nicht verfügbare Suite muss mit 400 abgelehnt werden.');
     assertSameValue('BR Gremien', $service->brLabel(), 'Ein abgelehnter Schreibzugriff hat den gespeicherten BR-Stand verändert.');
     $settings = $allowed->settings()->data['suites'] ?? [];
-    if (($settings['br']['available'] ?? null) !== false || ($settings['flz']['available'] ?? null) !== true) {
+    if (($settings['br']['available'] ?? null) !== false || ($settings['flz']['available'] ?? null) !== true || ($settings['ds']['available'] ?? null) !== false) {
         throw new RuntimeException('Die Verfügbarkeit spiegelt die installierten Katalog-Apps nicht korrekt.');
     }
     $apps->installed = ['flzurlaub', 'brtop'];

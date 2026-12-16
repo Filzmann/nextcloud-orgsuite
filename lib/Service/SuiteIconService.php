@@ -17,10 +17,12 @@ final class SuiteIconService {
     public const SUITES = [
         'flz',
         'br',
+        'ds',
     ];
 
     public const FALLBACK_LETTERS = 'FLZ';
     public const BR_FALLBACK_LETTERS = 'BR';
+    public const DS_FALLBACK_LETTERS = 'DS';
 
     public function __construct(private SuiteLabelSettingsService $labels) {}
 
@@ -29,9 +31,11 @@ final class SuiteIconService {
             throw new InvalidArgumentException('Unbekannte Suite für das App-Icon.');
         }
 
-        [$custom, $label, $fallback] = $suite === 'br'
-            ? [$this->labels->hasCustomBrLabel(), $this->labels->brLabel(), self::BR_FALLBACK_LETTERS]
-            : [$this->labels->hasCustomFlzLabel(), $this->labels->flzLabel(), self::FALLBACK_LETTERS];
+        [$custom, $label, $fallback] = match ($suite) {
+            'br' => [$this->labels->hasCustomBrLabel(), $this->labels->brLabel(), self::BR_FALLBACK_LETTERS],
+            'ds' => [$this->labels->hasCustomDsLabel(), $this->labels->dsLabel(), self::DS_FALLBACK_LETTERS],
+            default => [$this->labels->hasCustomFlzLabel(), $this->labels->flzLabel(), self::FALLBACK_LETTERS],
+        };
         if (!$custom) {
             return $fallback;
         }

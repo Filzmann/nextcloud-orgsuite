@@ -32,6 +32,10 @@ namespace {
     assertSameValue('Meine Organisation', $service->saveFlzLabel('  Meine   Organisation  '), 'Die Menübezeichnung wird normalisiert.');
     assertSameValue('Meine Organisation', $service->flzLabel(), 'Die gespeicherte Menübezeichnung wird nicht gelesen.');
     assertSameValue('Meine Organisation-Anwendungen', $service->flzNavigationLabel(), 'Das Quermenü verwendet nicht dieselbe kanonische Bezeichnung.');
+    assertSameValue('Datenschutz', $service->dsLabel(), 'Ohne Konfiguration muss der DS-Standard bleiben.');
+    assertSameValue('Datenschutz X', $service->saveDsLabel(' Datenschutz  X '), 'Die DS-Menübezeichnung wird normalisiert.');
+    assertSameValue('Datenschutz X-Anwendungen', $service->dsNavigationLabel(), 'Das DS-Quermenü verwendet nicht dieselbe kanonische Bezeichnung.');
+    assertSameValue(true, $service->hasCustomDsLabel(), 'Eine gespeicherte DS-Bezeichnung muss als individuelle Marke erkannt werden.');
     assertSameValue('Meine Organisation', $service->saveFlzLabel('Meine Organisation'), 'Wiederholtes Speichern muss idempotent bleiben.');
 
     $persisted = $config->values['orgsuite']['flz_menu_label'] ?? null;

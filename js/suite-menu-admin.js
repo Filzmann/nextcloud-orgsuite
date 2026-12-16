@@ -27,7 +27,7 @@
         heading.id = 'orgsuite-menu-heading';
         heading.textContent = translate('orgsuite', 'Suite-Menü');
         const description = document.createElement('p');
-        description.textContent = translate('orgsuite', 'Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.');
+        description.textContent = translate('orgsuite', 'Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-/Datenschutz-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.');
         const notice = document.createElement('p');
         notice.className = 'orgsuite-menu-notice';
         notice.setAttribute('role', 'status');

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Endlosrekursion beim Laden der Nextcloud-Capabilities behoben. OrgSuite
+  ermittelt die Menüziele für FLZ, BR und Datenschutz in einer gemeinsamen
+  Abfrage und überspringt dabei den erneuten Aufruf des eigenen Menüproviders.
 - MKT-SUITE-02: Governance-Apps im kanonischen FLZ-Produktkatalog ergänzt — flz_organization (Reihenfolge 90, admin-only/menü-frei, Route `flz_organization.admin#index`), flz_permission_matrix (91), flz_data_protection (92); `fullSuiteBundle` für alle drei, `productBundle` nur für flz_organization. Parent-Markenvertrag, Katalogvertrag und Standalone-Vertrag grün; Vertrags-/Navigationstests aktualisiert.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in summary/description; l10n-Kataloge synchronisiert.
 - App-Icons der OrgSuite werden aus der jeweiligen Organisation bzw. dem jeweiligen

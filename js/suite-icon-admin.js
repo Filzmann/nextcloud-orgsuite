@@ -18,7 +18,8 @@
     }
 
     function suiteTitle(suite) {
-        return translate('orgsuite', suite === 'flz' ? 'FLZ-Menübezeichnung' : 'BR-Menübezeichnung (Gremien)');
+        const titles = {'flz': 'FLZ-Menübezeichnung', 'br': 'BR-Menübezeichnung (Gremien)', 'ds': 'Datenschutz-Menübezeichnung'};
+        return translate('orgsuite', titles[suite] || suite);
     }
 
     function buildSuiteBlock(suite, info) {
@@ -131,7 +132,7 @@
         request(settingsEndpoint()).then(data => {
             const suites = data.suites || {};
             let visible = 0;
-            for (const suite of ['flz', 'br']) {
+            for (const suite of ['flz', 'br', 'ds']) {
                 const info = suites[suite];
                 if (!info || info.available !== true) continue;
                 container.append(buildSuiteBlock(suite, info));

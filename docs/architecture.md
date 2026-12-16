@@ -2,17 +2,23 @@
 
 ## Verantwortung
 
-Die technisch als `orgsuite` geführte Infrastruktur-App Filzmann Hub stellt die gemeinsamen FLZ- und BR-Einstiege, das Quermenü sowie den
+Die technisch als `orgsuite` geführte Infrastruktur-App Filzmann Hub stellt die gemeinsamen FLZ-, BR- und Datenschutz-Einstiege (Suite `ds`), das Quermenü sowie den
 Administrationsadapter für app-übergreifende Suite-Einstellungen bereit. Sie
 besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 
 ## Navigation
 
-- FLZ-Ziele stammen aus dem app-eigenen versionierten Produktkatalog; BR-Ziele
-  verbleiben im festgelegten BR-Vertrag. OrgSuite projiziert beide Quellen in
-  einen lokalen Zielkatalog. Die administrierte Menüreihenfolge ordnet diese
-  internen Ziele gemeinsam mit externen Links, ohne die bevorzugte
-  Einstiegsweiterleitung oder Fachberechtigungen zu verändern.
+- Menüziele stammen seit ProductFamily V1 (Parent `docs/architecture.md`,
+  2026-12-13) aus den öffentlichen `ProductFamilyCapability`-Deklarationen der
+  aktivierten Apps (`ProductFamilyReader` liest `product_family` je App-ID aus
+  den Capabilities, nur `menu = true`, fail-closed; Familien `flz`, `br`, `ds`
+  — die Governance-Apps Berechtigungsmatrix und Datenschutz-App bilden die
+  Datenschutz-Suite `ds`). OrgSuite pflegt keine eigene App-Liste für Menüs mehr;
+  der versionierte Produktkatalog (`resources/flz-product-catalog.json`) bleibt
+  nur Quelle für Bundles, Release und Website. `SuiteTargetCatalog` projiziert
+  die Capability-Ziele in den lokalen Zielkatalog. Die administrierte
+  Menüreihenfolge ordnet diese internen Ziele gemeinsam mit externen Links, ohne
+  die bevorzugte Einstiegsweiterleitung oder Fachberechtigungen zu verändern.
 - Fachapps stellen nur wirkungslose Menühosts bereit und laden keine
   OrgSuite-Assets direkt.
 - Bei genau einem FLZ-Fachprodukt bleibt OrgSuite deaktiviert; ab zwei
@@ -59,7 +65,8 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
   das Icon derselben Suite und wird über denselben `icon.show`-Endpunkt
   ausgeliefert (`FileDisplayResponse`); ohne Upload greift das Monogramm.
 - Sichtbarkeit der Suite-Einstellungen: `SuiteAvailabilityService` meldet pro
-  Suite, ob mindestens eine Katalog-App installiert ist. `settings()` der
+  Suite, ob mindestens eine Ziel-App (aus den ProductFamily-Capabilities)
+  installiert ist. `settings()` der
   Label-Admin-API liefert `suites` mit `available`, `customIcon` und `iconUrl`;
   die Admin-Oberfläche blendet Bezeichnung und Icon einer Suite aus, solange die
   Suite nicht verfügbar ist, und sendet deren Werte nicht mit. Serverseitig
@@ -68,21 +75,21 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
 
 ## Suite-Menü-Schalter und Capability-Vertrag
 
-- Nextcloud-Admins können das OrgSuite-Menü (FLZ/BR-Hauptnavigation) instanzweit
+- Nextcloud-Admins können das OrgSuite-Menü (FLZ/BR/DS-Hauptnavigation) instanzweit
   deaktivieren, wenn sie alle Apps individuell bevorzugen. Der Schalter liegt als
   AppConfig-Schlüssel `menu_enabled` der App `orgsuite` mit den Werten `1`/`0`,
   Default `1` (aktuelles Verhalten = Menü an), und ist ausschließlich im
   OrgSuite-Adminbereich mit CSRF-Schutz und serverseitiger Validierung sowie
   explizitem Nextcloud-Admincheck änderbar.
-- OrgSuite registriert die FLZ/BR-Hauptnavigationseinträge und das horizontale
+- OrgSuite registriert die FLZ/BR/DS-Hauptnavigationseinträge und das horizontale
   Quermenü (TOP BAR) innerhalb der Apps nur, wenn `menu_enabled` `1` ist. Der
   Schalter steuert ausschließlich die Navigation; er erteilt keine Rechte
   (Deny by default bleibt in den Fachapps serverseitig).
 - OrgSuite stellt die Capabilityklasse `OCA\OrgSuite\Capability\SuiteMenuCapability`
   (Marker-Interface `OCP\Capabilities\ICapability`) bereit und registriert sie in
   `Application::register()` via `registerCapability()`. Sie meldet
-  `['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>}]]`.
-  `menu_apps` listet die App-IDs aller Katalog-Menüziele je Suite (additiv, instanzweit;
+  `['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>,ds:list<string>}]]`.
+  `menu_apps` listet die App-IDs aller Menüziele je Suite aus den ProductFamily-Capabilities (additiv, instanzweit;
   die pro-Nutzer-Sichtbarkeit filtert jede App weiterhin selbst über die App-Aktivierung).
 - Consumer-Regel (Fachapps, verbindlich seit 2026-12-01, Learning-Candidate-Entscheidung
   Simon): Eine Fachapp registriert ihre eigene Hauptnavigation, wenn orgsuite nicht

@@ -11,14 +11,17 @@ use OCP\IAppConfig;
 /**
  * Führende OrgSuite-Konfiguration für die sichtbaren Suite-Menübezeichnungen.
  * Vertrag: FLZ-Bezeichnung als AppConfig-Schlüssel 'flz_menu_label' (Default 'Filzmann'),
- * BR-/Gremien-Bezeichnung als 'br_menu_label' (Default 'BR'); beide sind die
- * Single-Source-of-Truth für Navigation, Quermenü und App-Icon-Monogramm.
+ * BR-/Gremien-Bezeichnung als 'br_menu_label' (Default 'BR'), Datenschutz-Bezeichnung
+ * als 'ds_menu_label' (Default 'Datenschutz'); sie sind die Single-Source-of-Truth
+ * für Navigation, Quermenü und App-Icon-Monogramm.
  */
 final class SuiteLabelSettingsService {
     private const FLZ_KEY = 'flz_menu_label';
     private const BR_KEY = 'br_menu_label';
+    private const DS_KEY = 'ds_menu_label';
     private const DEFAULT_FLZ_LABEL = 'Filzmann';
     private const DEFAULT_BR_LABEL = 'BR';
+    private const DEFAULT_DS_LABEL = 'Datenschutz';
     private const MAX_LENGTH = 40;
 
     public function __construct(private IAppConfig $config) {}
@@ -31,12 +34,20 @@ final class SuiteLabelSettingsService {
         return $this->label(self::BR_KEY, self::DEFAULT_BR_LABEL);
     }
 
+    public function dsLabel(): string {
+        return $this->label(self::DS_KEY, self::DEFAULT_DS_LABEL);
+    }
+
     public function flzNavigationLabel(): string {
         return $this->flzLabel() . '-Anwendungen';
     }
 
     public function brNavigationLabel(): string {
         return $this->brLabel() . '-Anwendungen';
+    }
+
+    public function dsNavigationLabel(): string {
+        return $this->dsLabel() . '-Anwendungen';
     }
 
     /** True, wenn eine individuelle FLZ-Bezeichnung gespeichert ist (statt des Standardwerts). */
@@ -49,12 +60,21 @@ final class SuiteLabelSettingsService {
         return $this->hasCustomLabel(self::BR_KEY);
     }
 
+    /** True, wenn eine individuelle Datenschutz-Bezeichnung gespeichert ist (statt des Standardwerts). */
+    public function hasCustomDsLabel(): bool {
+        return $this->hasCustomLabel(self::DS_KEY);
+    }
+
     public function saveFlzLabel(string $label): string {
         return $this->saveLabel(self::FLZ_KEY, $label);
     }
 
     public function saveBrLabel(string $label): string {
         return $this->saveLabel(self::BR_KEY, $label);
+    }
+
+    public function saveDsLabel(string $label): string {
+        return $this->saveLabel(self::DS_KEY, $label);
     }
 
     private function label(string $key, string $default): string {

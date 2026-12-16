@@ -17,7 +17,7 @@ foreach ([$info, $routes, $listener, $controller, $targetCatalog] as $source) {
 if (str_contains($info, '<navigations>')) {
     throw new RuntimeException('Suite-Einstiege muessen benutzerbezogen registriert werden.');
 }
-foreach (["'entry#flz'", "'entry#br'"] as $contract) {
+foreach (["'entry#flz'", "'entry#br'", "'entry#ds'"] as $contract) {
     if (!str_contains($routes, $contract)) {
         throw new RuntimeException("Suite-Route fehlt: {$contract}");
     }
@@ -37,8 +37,8 @@ foreach ([$listener, $controller] as $consumer) {
         throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig aus dem gemeinsamen Zielkatalog konsumiert.');
     }
 }
-foreach (['FlzProductCatalog', "menuProducts('flz')"] as $catalogContract) {
-    if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("FLZ-Produktkatalog fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
+foreach (['ProductFamilyReader', 'menuTargetsByFamily'] as $catalogContract) {
+    if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("ProductFamily-V1-Quelle fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
 }
 foreach (['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment'] as $appId) {
     if (str_contains($listener, "'{$appId}'") || str_contains($controller, "'app' => '{$appId}'")) {

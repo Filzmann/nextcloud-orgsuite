@@ -53,7 +53,7 @@ namespace {
         public function setValueString(string $appId, string $key, string $value): void { $this->values[$appId][$key] = $value; }
     };
     $links = new ExternalLinkSettingsService($config);
-    $targets = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $labels = new SuiteLabelSettingsService($config);
     $labels->saveFlzLabel('FLZ Demo');
     $order = $targets->keysBySuite();
@@ -95,6 +95,12 @@ namespace {
     if (array_column($navigation['br']['items'] ?? [], 'app') !== ['orgsuite-external-br-portal', 'brtop']) {
         throw new RuntimeException('Der aktive externe BR-Link fehlt.');
     }
+    if (($navigation['ds']['label'] ?? null) !== 'Datenschutz-Anwendungen') {
+        throw new RuntimeException('Die DS-Standard-Menübezeichnung fehlt.');
+    }
+    if (array_column($navigation['ds']['items'] ?? [], 'app') !== []) {
+        throw new RuntimeException('DS-Menü darf ohne aktivierte DS-Apps keine internen Ziele liefern.');
+    }
 
     $loggedOut = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
     $anonymousState = new class implements IInitialState {
@@ -110,7 +116,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $missingCatalog = new SuiteTargetCatalog(new FlzProductCatalog(__DIR__ . '/missing-catalog.json'), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $missingCatalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (array_column($missingState->states['suite-navigation']['flz']['items'] ?? [], 'app') !== ['orgsuite-external-flz-docs']) {
         throw new RuntimeException('Fehlender Katalog erzeugt andere als die unabhängig validierten externen FLZ-Menüdaten.');
@@ -124,7 +130,7 @@ namespace {
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
     (new SuiteAssetsListener($targets, $allApps, $session, $url, $allState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
-    foreach (['flz', 'br'] as $suiteKey) {
+    foreach (['flz', 'br', 'ds'] as $suiteKey) {
         foreach ($allState->states['suite-navigation'][$suiteKey]['items'] ?? [] as $item) {
             if (($item['external'] ?? false) !== true && str_contains((string)($item['href'] ?? ''), '#')) {
                 throw new RuntimeException('Interne Menü-href darf keine #-Notation enthalten (linkToRoute liefert sonst leere href): ' . ($item['app'] ?? '?'));

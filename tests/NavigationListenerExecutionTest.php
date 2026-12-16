@@ -43,7 +43,7 @@ namespace {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName . (isset($arguments['suite']) ? '/' . $arguments['suite'] : ''); }
         public function imagePath(string $appName, string $file): string { return '/image/' . $appName . '/' . $file; }
     };
-    $catalog = new SuiteTargetCatalog(new FlzProductCatalog(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $config = new class implements IAppConfig {
         public array $values = ['orgsuite' => ['flz_menu_label' => 'FLZ Demo']];
         public function getValueString(string $appId, string $key, string $default = ''): string { return $this->values[$appId][$key] ?? $default; }
@@ -79,11 +79,21 @@ namespace {
         throw new RuntimeException('Die Akutschichtvermittlung aktiviert den FLZ-Einstieg nicht.');
     }
 
+    $apps->enabled = ['flz_akut', 'flz_permission_matrix'];
+    $dsNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
+    (new NavigationListener($session, $apps, $dsNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    $dsEntries = array_map(static fn(callable $entry): array => $entry(), $dsNavigation->entries);
+    if (array_column($dsEntries, 'id') !== ['orgsuite-flz', 'orgsuite-ds']
+        || $dsEntries[1]['name'] !== 'Datenschutz' || $dsEntries[1]['order'] !== 82
+        || $dsEntries[1]['href'] !== '/route/orgsuite.entry.ds' || $dsEntries[1]['icon'] !== '/route/orgsuite.icon.show/ds') {
+        throw new RuntimeException('Der Datenschutz-Suite-Einstieg (ds) wird nicht korrekt registriert.');
+    }
+
     $loggedOut = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
     (new NavigationListener($loggedOut, $apps, $emptyNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
     if ($emptyNavigation->entries !== []) throw new RuntimeException('Anonyme Navigation wurde registriert.');
 
-    $missingCatalog = new SuiteTargetCatalog(new FlzProductCatalog(__DIR__ . '/missing-catalog.json'), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $missingCatalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $apps->enabled = ['flzplaner'];
     (new NavigationListener($session, $apps, $emptyNavigation, $url, $missingCatalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
     if ($emptyNavigation->entries !== []) throw new RuntimeException('Fehlender Katalog erzeugt einen unsicheren FLZ-Einstieg.');

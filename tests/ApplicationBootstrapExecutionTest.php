@@ -8,7 +8,7 @@ namespace OCP\AppFramework {
 namespace OCP\AppFramework\Bootstrap {
     interface IBootstrap {}
     interface IBootContext {}
-    interface IRegistrationContext { public function registerEventListener(string $event, string $listener): void; public function registerCapability(string $capability): void; }
+    interface IRegistrationContext { public function registerEventListener(string $event, string $listener): void; public function registerCapability(string $capability): void; public function registerService(string $name, callable $factory): void; }
 }
 namespace OCP\AppFramework\Http\Events { class BeforeTemplateRenderedEvent {} }
 namespace OCP\Navigation\Events { class LoadAdditionalEntriesEvent {} }
@@ -27,8 +27,10 @@ namespace {
     $registration = new class implements IRegistrationContext {
         public array $listeners = [];
         public array $capabilities = [];
+        public array $services = [];
         public function registerEventListener(string $event, string $listener): void { $this->listeners[] = [$event, $listener]; }
         public function registerCapability(string $capability): void { $this->capabilities[] = $capability; }
+        public function registerService(string $name, callable $factory): void { $this->services[] = $name; }
     };
     $application = new Application();
     $application->register($registration);
@@ -43,6 +45,9 @@ namespace {
     }
     if ($registration->capabilities !== [\OCA\OrgSuite\Capability\SuiteMenuCapability::class]) {
         throw new RuntimeException('OrgSuite-Bootstrap registriert die SuiteMenuCapability nicht.');
+    }
+    if ($registration->services !== [\OCA\OrgSuite\Service\ProductFamilyReader::class]) {
+        throw new RuntimeException('OrgSuite-Bootstrap registriert den ProductFamilyReader nicht.');
     }
 
     echo "OrgSuite application bootstrap execution test passed\n";

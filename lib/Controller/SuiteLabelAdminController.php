@@ -52,11 +52,12 @@ final class SuiteLabelAdminController extends Controller {
         return new JSONResponse([
             'flzLabel' => $this->labels->flzLabel(),
             'brLabel' => $this->labels->brLabel(),
+            'dsLabel' => $this->labels->dsLabel(),
             'suites' => $suites,
         ]);
     }
 
-    public function save(?string $flzLabel = null, ?string $brLabel = null): JSONResponse {
+    public function save(?string $flzLabel = null, ?string $brLabel = null, ?string $dsLabel = null): JSONResponse {
         if (!$this->isAdmin()) return $this->denied();
         try {
             if ($flzLabel !== null) {
@@ -67,10 +68,18 @@ final class SuiteLabelAdminController extends Controller {
                 $this->assertAvailable('br');
                 $this->labels->saveBrLabel($brLabel);
             }
+            if ($dsLabel !== null) {
+                $this->assertAvailable('ds');
+                $this->labels->saveDsLabel($dsLabel);
+            }
         } catch (InvalidArgumentException $error) {
             return new JSONResponse(['error' => $this->l10n->t($error->getMessage())], 400);
         }
-        return new JSONResponse(['flzLabel' => $this->labels->flzLabel(), 'brLabel' => $this->labels->brLabel()]);
+        return new JSONResponse([
+            'flzLabel' => $this->labels->flzLabel(),
+            'brLabel' => $this->labels->brLabel(),
+            'dsLabel' => $this->labels->dsLabel(),
+        ]);
     }
 
     private function assertAvailable(string $suite): void {
