@@ -15,19 +15,39 @@ use OCP\Capabilities\ICapability;
  * App-ID nicht in menu_apps ihrer Suite steht (Fallback, damit Menüziele nicht still verschwinden).
  * menu_apps listet die Katalog-Menüziele; die pro-Nutzer-Sichtbarkeit filtert jede App selbst.
  */
-final class SuiteMenuCapability implements ICapability {
+final class SuiteMenuCapability implements ICapability
+{
+    private bool $collecting = false;
+
     public function __construct(
         private SuiteMenuSettingsService $menu,
         private SuiteTargetCatalog $targets,
-    ) {
+    )
+    {
     }
 
-    public function getCapabilities(): array {
-        return [
-            'orgsuite' => [
-                'menu_enabled' => $this->menu->menuEnabled(),
-                'menu_apps' => $this->targets->menuAppIdsBySuite(),
-            ],
-        ];
+    public function getCapabilities(): array
+    {
+        // Beim Lesen der ProductFamily-Deklarationen ruft Nextcloud auch
+        // diesen Provider erneut auf. Nur der äußere Aufruf liefert das Menü.
+        if ($this->collecting)
+        {
+            return [];
+        }
+
+        $this->collecting = true;
+        try
+        {
+            return [
+                'orgsuite' => [
+                    'menu_enabled' => $this->menu->menuEnabled(),
+                    'menu_apps' => $this->targets->menuAppIdsBySuite(),
+                ],
+            ];
+        }
+        finally
+        {
+            $this->collecting = false;
+        }
     }
 }

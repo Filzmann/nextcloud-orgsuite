@@ -36,10 +36,13 @@ final class SuiteTargetCatalog {
     }
 
     /** @return array{flz:list<string>,br:list<string>,ds:list<string>} App-IDs der Menüziele je Suite, aus den ProductFamily-Capabilities abgeleitet. */
-    public function menuAppIdsBySuite(): array {
+    public function menuAppIdsBySuite(): array
+    {
+        $targets = $this->productFamilies->menuTargetsByFamily();
         $ids = [];
-        foreach (self::SUITES as $suite) {
-            $ids[$suite] = array_column($this->forSuite($suite), 'app');
+        foreach (self::SUITES as $suite)
+        {
+            $ids[$suite] = array_column($targets[$suite], 'app');
         }
         return $ids;
     }

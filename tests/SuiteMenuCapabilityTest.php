@@ -10,15 +10,28 @@ namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID =
 
 namespace {
     use OCA\OrgSuite\Capability\SuiteMenuCapability;
-    use OCA\OrgSuite\Catalog\FlzProductCatalog;
+    use OCA\OrgSuite\Service\ProductFamilyReader;
     use OCA\OrgSuite\Service\SuiteMenuSettingsService;
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use OCP\IAppConfig;
     use function OCA\OrgSuite\Tests\Support\assertSameValue;
+    use function OCA\OrgSuite\Tests\Support\assertThrows;
+    use function OCA\OrgSuite\Tests\Support\productFamilyCapabilities;
 
-    $config = new class implements IAppConfig {
+    $config = new class implements IAppConfig
+    {
         public array $values = [];
-        public function getValueString(string $appId, string $key, string $default = ''): string { return $this->values[$appId][$key] ?? $default; }
+        public bool $failRead = false;
+
+        public function getValueString(string $appId, string $key, string $default = ''): string
+        {
+            if ($this->failRead)
+            {
+                throw new RuntimeException('AppConfig nicht verfügbar');
+            }
+            return $this->values[$appId][$key] ?? $default;
+        }
+
         public function setValueString(string $appId, string $key, string $value): void { $this->values[$appId][$key] = $value; }
     };
 
@@ -40,6 +53,47 @@ namespace {
 
     $config->setValueString('orgsuite', 'menu_enabled', 'kaputt');
     assertSameValue(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'Ein ungültiger gespeicherter Wert muss defensiv als Default (true) gelesen werden.');
+
+    // Wie Nextcloud ruft der Manager bei jeder Aggregation auch OrgSuite auf.
+    $manager = new class extends \OC\CapabilitiesManager
+    {
+        public SuiteMenuCapability $provider;
+        public int $calls = 0;
+
+        public function getCapabilities(bool $public = false, bool $initialState = false): array
+        {
+            if (++$this->calls > 2)
+            {
+                throw new LogicException('Abbruch vor unbeschränkter Rekursion');
+            }
+            return array_replace_recursive(
+                $public ? [] : productFamilyCapabilities(),
+                $public ? [] : $this->provider->getCapabilities(),
+            );
+        }
+    };
+    $manager->provider = new SuiteMenuCapability(
+        new SuiteMenuSettingsService($config),
+        new SuiteTargetCatalog(new ProductFamilyReader($manager), new \OCA\OrgSuite\Tests\Support\FakeL10N()),
+    );
+    $config->failRead = true;
+    assertThrows(
+        fn() => $manager->provider->getCapabilities(),
+        RuntimeException::class,
+        'Ein Fehler beim Lesen des Menüschalters muss erkennbar bleiben.',
+    );
+    $config->failRead = false;
+    $config->setValueString('orgsuite', 'menu_enabled', '0');
+    $result = $manager->getCapabilities(false, true);
+    assertSameValue(2, $manager->calls, 'Alle Suiten müssen mit einer einzigen inneren Capability-Abfrage auskommen.');
+    assertSameValue(
+        [
+            'menu_enabled' => false,
+            'menu_apps' => $expectedMenuApps,
+        ],
+        $result['orgsuite'] ?? null,
+        'Nach einem Fehler muss die nächste Aggregation wieder alle Menüziele und den aktuellen Schalter liefern.',
+    );
 
     echo "OrgSuite suite menu capability tests passed\n";
 }
