@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "app_id": "orgsuite",
+  "processings": [
+    {
+      "processing_id": "suite_administration",
+      "name": "Suite-Administration (externe Links, Suite-Bezeichnungen)",
+      "controller": {
+        "component": "orgsuite (Filzmann Hub)",
+        "business_owner": "Datenschutzbeauftragte"
+      },
+      "data_categories": [
+        "Externe Link-Einträge (Bezeichnung, URL, Anzeigereihenfolge, Öffnungsmodus) als AppConfig-Wert external_links",
+        "Suite-Bezeichnungen als AppConfig-Werte flz_menu_label und br_menu_label (zugleich Quellen der App-Icon-Monogramme)",
+        "Hochgeladene eigene Suite-Icons (SVG/PNG) als Dateien in der AppData von orgsuite (Ordner icons)"
+      ],
+      "data_subjects": ["Keine; reine Konfiguration ohne Personenbezug"],
+      "purposes": ["Zentrale Anzeige externer Links und anpassbarer Suite-Bezeichnung im Hub", "Navigationsunterstützung ohne eigene Rechtevergabe"],
+      "access_roles": ["Native Nextcloud-Administration im OrgSuite-Adminbereich"],
+      "recipients": [
+        {
+          "category": "Anmeldende Nextcloud-Nutzende",
+          "allowed_disclosures": ["Konfigurierte externe Links und Suite-Bezeichnung zur Anzeige"],
+          "conditions": ["Link-Ziele öffnen in neuem Tab/Fenster; Navigation erteilt keine Rechte"]
+        }
+      ],
+      "data_sources": ["Admin-Eingaben im OrgSuite-Adminbereich", "AppConfig-Werte external_links, flz_menu_label und br_menu_label", "AppData-Dateien icons/{flz,br}.{svg,png}"],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Konfiguration ohne Personenbezug",
+        "planned_processing": "Suite-Administration",
+        "missing_decision": "Rechtsgrundlage der Konfiguration",
+        "reason": "Fachlich zu entscheiden.",
+        "technical_impact": "Keine freigegebene Rechtsgrundlage behauptet.",
+        "privacy_preserving_alternative": "Nur erforderliche Konfigurationswerte speichern.",
+        "responsible_party": "ungeklärt",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "suite_admin_current",
+        "trigger": "Jede Speicherung ersetzt den vorherigen Wert",
+        "duration_or_deadline": "Unbegrenzt bis zur nächsten Änderung",
+        "action": "delete",
+        "conditions_or_holds": ["Keine Historie; Löschung nur auf admin-seitige Anweisung."]
+      },
+      "logging": {
+        "audit_requirements": ["Konfigurationsänderungen ohne personenbezogene Inhalte protokollierbar"],
+        "personal_data_policy": "Keine UIDs in Logs."
+      },
+      "backup": {
+        "relevance": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "AppConfig-Werte external_links, flz_menu_label und br_menu_label sowie AppData-Dateien icons/{flz,br}.{svg,png}",
+          "planned_processing": "Betriebliche Sicherung",
+          "missing_decision": "Backup-Relevanz",
+          "reason": "Betrieblicher Backupzyklus unbekannt.",
+          "technical_impact": "Kein Entfall behauptbar.",
+          "privacy_preserving_alternative": "Keine app-eigene Kopie.",
+          "responsible_party": "ungeklärt",
+          "blocking": false
+        },
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Nicht anwendbar; keine personenbezogenen Daten.",
+        "other_outputs": ["Anzeige der Links und Bezeichnung in der Suite-Navigation"],
+        "minimization": "Nur anzuzeigende Konfigurationswerte."
+      },
+      "data_subject_rights": {
+        "article_15": "Nicht anwendbar.",
+        "rectification": "Administrierende Personen berichtigen die Konfiguration.",
+        "restriction": "Nicht einschlägig: kein Personenbezug (Suite-Konfiguration).",
+        "erasure_or_anonymization": "Nicht einschlägig: kein Personenbezug; Einstellungen werden mit Deaktivierung der App entfernt."
+      },
+      "international_transfers": "Externe Links können auf Drittland-Dienste verweisen; die App übermittelt selbst keine Daten an Drittländer.",
+      "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
+      "special_safeguards": ["Externe Links öffnen nicht im selben Kontext", "Navigation erteilt keine Rechte", "Admin-Schreibzugriff serverseitig geprüft"],
+      "systems": ["Nextcloud", "orgsuite", "AppConfig-Schlüssel external_links, flz_menu_label und br_menu_label", "AppData-Ordner icons"]
+    }
+  ]
+}

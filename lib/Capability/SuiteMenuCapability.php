@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\OrgSuite\Capability;
+
+use OCA\OrgSuite\Service\SuiteMenuSettingsService;
+use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCP\Capabilities\ICapability;
+
+/**
+ * Veröffentlicht den instanzweiten Suite-Menü-Schalter als Capability.
+ * Vertrag: ['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz:list<string>,br:list<string>,ds:list<string>}]] —
+ * Fachapps registrieren ihre eigene Hauptnavigation, wenn menu_enabled === false ODER die eigene
+ * App-ID nicht in menu_apps ihrer Suite steht (Fallback, damit Menüziele nicht still verschwinden).
+ * menu_apps listet die Katalog-Menüziele; die pro-Nutzer-Sichtbarkeit filtert jede App selbst.
+ */
+final class SuiteMenuCapability implements ICapability
+{
+    private bool $collecting = false;
+
+    public function __construct(
+        private SuiteMenuSettingsService $menu,
+        private SuiteTargetCatalog $targets,
+    )
+    {
+    }
+
+    public function getCapabilities(): array
+    {
+        // Beim Lesen der ProductFamily-Deklarationen ruft Nextcloud auch
+        // diesen Provider erneut auf. Nur der äußere Aufruf liefert das Menü.
+        if ($this->collecting)
+        {
+            return [];
+        }
+
+        $this->collecting = true;
+        try
+        {
+            return [
+                'orgsuite' => [
+                    'menu_enabled' => $this->menu->menuEnabled(),
+                    'menu_apps' => $this->targets->menuAppIdsBySuite(),
+                ],
+            ];
+        }
+        finally
+        {
+            $this->collecting = false;
+        }
+    }
+}

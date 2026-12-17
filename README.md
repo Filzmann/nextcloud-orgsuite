@@ -1,21 +1,58 @@
-# OrgSuite
+# Filzmann Hub (`orgsuite`)
 
-Gemeinsame AD-/BR-Navigation und Nextcloud-Adminoberfläche für organisationsweite Gruppen-, Hierarchie- und Freigabeeinstellungen.
+Gemeinsame Filzmann-/BR-Navigation und Nextcloud-Adminoberfläche für organisationsweite Gruppen-, Hierarchie- und Freigabeeinstellungen. Die technische App-ID bleibt `orgsuite`; Filzmann Hub enthält keine Fachdaten und ist nicht das Release-Bundle Filzmann Full Suite.
 
 ## Staging-Kompatibilität
 
-- Nextcloud 34
-- PHP 8.3 oder neuer innerhalb des von Nextcloud 34 unterstützten Bereichs
-- Abhängigkeit: `localbase`
+- Nextcloud 33 bis 35
+- PHP 8.3 oder neuer innerhalb des von Nextcloud 33 bis 35 unterstützten Bereichs
+- Produktkatalog und Navigation liegen app-lokal; Organisation liefert `flz_organization` über seinen öffentlichen V1-Vertrag.
 - App-ID und Installationsordner: `orgsuite`
 
 ## Installation
 
-```bash
-sudo -u www-data php occ app:enable localbase
-sudo -u www-data php occ app:enable orgsuite
-```
+OrgSuite ist mitgelieferte Infrastruktur und kein separates FLZ-Fachprodukt. Der Produktinstaller aktiviert sie automatisch ab zwei aktiven FLZ-Fachprodukten. Bei einer Einzelinstallation bleibt sie deaktiviert; die Fachapp besitzt dann ihren eigenen Einstieg und Adminabschnitt.
 
-Nach der Aktivierung werden Organisationsdefinition und Freigaben ausschließlich im Nextcloud-Adminbereich der OrgSuite gepflegt.
+Der app-eigene FLZ-Produktkatalog führt den BQ-Planer als navigierbares
+Entwicklungsprodukt mit deaktivierten Bundle-Flags. Die Akutschichtvermittlung
+ist für Full-Suite- und Einzelproduktbundles vorgesehen; eine konkrete
+Auslieferung benötigt weiterhin das grüne Delivery-Gate.
 
-Installations-, Betriebs- und Abnahmeunterlagen stehen im öffentlichen [AD-Suite-Projekt](https://github.com/Filzmann/ad-suite).
+Die OrgSuite-Administration verlinkt auf die eigenständige Administration von
+`flz_organization`. Dort liegen Organisationspersistenz, geschützte Admin-API
+und Organisationseditor. OrgSuite verwaltet seine Menübezeichnung und
+externen Links selbst.
+
+Im selben Adminabschnitt können Nextcloud-Admins zusätzliche externe
+HTTPS-Links für das FLZ- und BR-Menü anlegen, aktivieren und entfernen. Sie
+öffnen standardmäßig in einem neuen Tab; pro Link kann derselbe Tab gewählt
+werden. Interne Produktziele und externe Links besitzen je Suite eine
+gemeinsame, per Drag-and-drop oder Alt+Pfeiltasten veränderbare Reihenfolge.
+Diese Navigationskonfiguration liegt in OrgSuite; sie erweitert keine Rechte
+in Nextcloud oder im externen Zielsystem.
+
+Die sichtbare Bezeichnung des FLZ-Einstiegs ist dort ebenfalls konfigurierbar.
+OrgSuite verwendet denselben validierten Wert für den Nextcloud-Appmenüeintrag
+und die zugängliche Bezeichnung des gemeinsamen FLZ-Quermenüs. Ohne eigene
+Konfiguration bleibt `Filzmann` der Standard.
+
+## Roadmap
+
+Geplante Erweiterungen und offene Produktentscheidungen stehen in der [Roadmap](ROADMAP.md).
+
+Für die manuelle Staging-Prüfung von Haupteinstiegen, Quermenüs und
+Adminadapter steht ein ausfüllbares
+[Abnahmeformular](docs/manual-acceptance.md) bereit. Es prüft ausdrücklich,
+dass OrgSuite keine Fachrechte erteilt und keine Fachdaten hält.
+
+Installations-, Betriebs- und Abnahmeunterlagen stehen im öffentlichen [Filzmann-Full-Suite-Projekt](https://github.com/Filzmann/flz-full-suite).
+
+## Dokumentation
+
+- [Architektur](docs/architecture.md)
+- [Lokalisierungsinventar](docs/l10n-inventory.md)
+- [Manuelle Abnahme](docs/manual-acceptance.md)
+- [Handbuch](docs/manual/HANDBUCH.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Arbeitsregeln](AGENTS.md)

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\Listener;
 
 use OCA\OrgSuite\AppInfo\Application;
+use OCA\OrgSuite\Service\SuiteLabelSettingsService;
+use OCA\OrgSuite\Service\SuiteMenuSettingsService;
+use OCA\OrgSuite\Service\SuiteTargetCatalog;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -20,17 +23,14 @@ use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
  * @template-extends IEventListener<LoadAdditionalEntriesEvent>
  */
 final class NavigationListener implements IEventListener {
-    /** @var array<string, list<string>> */
-    private const TARGETS = [
-        'ad' => ['adcalendar', 'adplaner', 'adurlaub', 'adroom'],
-        'br' => ['brtop', 'brstunden', 'br_permission_matrix'],
-    ];
-
     public function __construct(
         private IUserSession $userSession,
         private IAppManager $appManager,
         private INavigationManager $navigation,
-        private IURLGenerator $url
+        private IURLGenerator $url,
+        private SuiteTargetCatalog $targets,
+        private SuiteLabelSettingsService $labels,
+        private SuiteMenuSettingsService $menu,
     ) {
     }
 
@@ -44,8 +44,13 @@ final class NavigationListener implements IEventListener {
             return;
         }
 
-        $this->addEntryWhenAvailable('ad', 'AD', 80, $user);
-        $this->addEntryWhenAvailable('br', 'BR', 81, $user);
+        if (!$this->menu->menuEnabled()) {
+            return;
+        }
+
+        $this->addEntryWhenAvailable('flz', $this->labels->flzLabel(), 80, $user);
+        $this->addEntryWhenAvailable('br', $this->labels->brLabel(), 81, $user);
+        $this->addEntryWhenAvailable('ds', $this->labels->dsLabel(), 82, $user);
     }
 
     private function addEntryWhenAvailable(string $suite, string $name, int $order, IUser $user): void {
@@ -58,15 +63,15 @@ final class NavigationListener implements IEventListener {
             'type' => INavigationManager::TYPE_APPS,
             'app' => Application::APP_ID,
             'href' => $this->url->linkToRoute(Application::APP_ID . '.entry.' . $suite),
-            'icon' => $this->url->imagePath(Application::APP_ID, $suite . '.svg'),
+            'icon' => $this->url->linkToRoute(Application::APP_ID . '.icon.show', ['suite' => $suite]),
             'name' => $name,
             'order' => $order,
         ]);
     }
 
     private function hasEnabledTarget(string $suite, IUser $user): bool {
-        foreach (self::TARGETS[$suite] ?? [] as $appId) {
-            if ($this->appManager->isEnabledForUser($appId, $user)) {
+        foreach ($this->targets->forSuite($suite) as $target) {
+            if ($this->appManager->isEnabledForUser($target['app'], $user)) {
                 return true;
             }
         }

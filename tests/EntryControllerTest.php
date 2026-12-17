@@ -35,9 +35,9 @@ namespace OCA\OrgSuite\AppInfo {
 }
 
 namespace {
-    require __DIR__ . '/../lib/Controller/EntryController.php';
-
+    use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Controller\EntryController;
+    use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use OCP\App\IAppManager;
     use OCP\AppFramework\Http\Attribute\NoAdminRequired;
     use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -57,34 +57,59 @@ namespace {
         public function __construct(private ?IUser $user) {}
         public function getUser(): ?IUser { return $this->user; }
     };
-    $enabledApps = ['adplaner', 'brtop'];
+    $enabledApps = ['flzplaner', 'brtop'];
     $apps = new class($enabledApps) implements IAppManager {
         public function __construct(private array $enabledApps) {}
         public function isEnabledForUser($appId, $user = null): bool { return in_array($appId, $this->enabledApps, true); }
     };
 
-    $controller = new EntryController($request, $apps, $session, $url);
-    $ad = $controller->ad();
-    if (!$ad instanceof RedirectResponse || $ad->redirectURL !== '/route/adplaner.page.index') {
-        throw new RuntimeException('AD muss auf die erste aktivierte Fachapp weiterleiten.');
+    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $controller = new EntryController($request, $apps, $session, $url, $catalog);
+    $flz = $controller->flz();
+    if (!$flz instanceof RedirectResponse || $flz->redirectURL !== '/route/flzplaner.page.index') {
+        throw new RuntimeException('FLZ muss auf die erste aktivierte Fachapp weiterleiten.');
     }
     $br = $controller->br();
     if (!$br instanceof RedirectResponse || $br->redirectURL !== '/route/brtop.page.index') {
         throw new RuntimeException('BR muss auf die erste aktivierte Fachapp weiterleiten.');
     }
 
+    $dsApps = new class implements IAppManager {
+        public function isEnabledForUser($appId, $user = null): bool { return in_array($appId, ['flz_data_protection'], true); }
+    };
+    $ds = (new EntryController($request, $dsApps, $session, $url, $catalog))->ds();
+    if (!$ds instanceof RedirectResponse || $ds->redirectURL !== '/route/flz_data_protection.page.index') {
+        throw new RuntimeException('DS muss auf die erste aktivierte Datenschutz-App weiterleiten.');
+    }
+
     $noApps = new class implements IAppManager {
         public function isEnabledForUser($appId, $user = null): bool { return false; }
     };
-    if (!(new EntryController($request, $noApps, $session, $url))->ad() instanceof NotFoundResponse) {
+    if (!(new EntryController($request, $noApps, $session, $url, $catalog))->flz() instanceof NotFoundResponse) {
         throw new RuntimeException('Eine vollstaendig deaktivierte Suite muss abgewiesen werden.');
     }
+    if (!(new EntryController($request, $noApps, $session, $url, $catalog))->ds() instanceof NotFoundResponse) {
+        throw new RuntimeException('Eine vollstaendig deaktivierte DS-Suite muss abgewiesen werden.');
+    }
     $loggedOut = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
-    if (!(new EntryController($request, $apps, $loggedOut, $url))->br() instanceof NotFoundResponse) {
+    if (!(new EntryController($request, $apps, $loggedOut, $url, $catalog))->br() instanceof NotFoundResponse) {
         throw new RuntimeException('Ein anonymer Suite-Einstieg muss abgewiesen werden.');
     }
 
-    foreach (['ad', 'br'] as $methodName) {
+    $recruitmentApps = new class implements IAppManager {
+        public function isEnabledForUser($appId, $user = null): bool { return $appId === 'flzrecruitment'; }
+    };
+    $recruitment = (new EntryController($request, $recruitmentApps, $session, $url, $catalog))->flz();
+    if (!$recruitment instanceof RedirectResponse || $recruitment->redirectURL !== '/route/flzrecruitment.page.index') {
+        throw new RuntimeException('Filzmann Recruitment ist kein katalogisiertes Suite-Ziel.');
+    }
+
+    $missingCatalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    if (!(new EntryController($request, $recruitmentApps, $session, $url, $missingCatalog))->flz() instanceof NotFoundResponse) {
+        throw new RuntimeException('Fehlender Katalogprovider darf kein unsicheres Fallbackziel erzeugen.');
+    }
+
+    foreach (['flz', 'br', 'ds'] as $methodName) {
         $method = new ReflectionMethod(EntryController::class, $methodName);
         if ($method->getAttributes(NoAdminRequired::class) === [] || $method->getAttributes(NoCSRFRequired::class) === []) {
             throw new RuntimeException("Suite-Einstieg {$methodName} braucht die erwarteten Leseattribute.");
@@ -93,4 +118,3 @@ namespace {
 
     echo "OrgSuite entry controller tests passed\n";
 }
-

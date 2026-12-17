@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\Controller;
 
 use OCA\OrgSuite\AppInfo\Application;
+use OCA\OrgSuite\Service\SuiteTargetCatalog;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -20,34 +21,20 @@ use OCP\IUserSession;
  * Vertrag: Die Weiterleitung erteilt keine Rechte; der Zielcontroller prueft den fachlichen Zugriff erneut.
  */
 final class EntryController extends Controller {
-    /** @var array<string, list<array{app: string, route: string}>> */
-    private const TARGETS = [
-        'ad' => [
-            ['app' => 'adcalendar', 'route' => 'adcalendar.page.index'],
-            ['app' => 'adplaner', 'route' => 'adplaner.page.index'],
-            ['app' => 'adurlaub', 'route' => 'adurlaub.page.index'],
-            ['app' => 'adroom', 'route' => 'adroom.page.index'],
-        ],
-        'br' => [
-            ['app' => 'brtop', 'route' => 'brtop.page.index'],
-            ['app' => 'brstunden', 'route' => 'brstunden.page.index'],
-            ['app' => 'br_permission_matrix', 'route' => 'br_permission_matrix.page.index'],
-        ],
-    ];
-
     public function __construct(
         IRequest $request,
         private IAppManager $appManager,
         private IUserSession $userSession,
-        private IURLGenerator $url
+        private IURLGenerator $url,
+        private SuiteTargetCatalog $targets,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }
 
     #[NoAdminRequired]
     #[NoCSRFRequired]
-    public function ad(): RedirectResponse|NotFoundResponse {
-        return $this->redirectToSuite('ad');
+    public function flz(): RedirectResponse|NotFoundResponse {
+        return $this->redirectToSuite('flz');
     }
 
     #[NoAdminRequired]
@@ -56,13 +43,19 @@ final class EntryController extends Controller {
         return $this->redirectToSuite('br');
     }
 
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function ds(): RedirectResponse|NotFoundResponse {
+        return $this->redirectToSuite('ds');
+    }
+
     private function redirectToSuite(string $suite): RedirectResponse|NotFoundResponse {
         $user = $this->userSession->getUser();
         if ($user === null) {
             return new NotFoundResponse();
         }
 
-        foreach (self::TARGETS[$suite] ?? [] as $target) {
+        foreach ($this->targets->forSuite($suite) as $target) {
             if ($this->appManager->isEnabledForUser($target['app'], $user)) {
                 return new RedirectResponse($this->url->linkToRoute($target['route']));
             }
@@ -70,4 +63,5 @@ final class EntryController extends Controller {
 
         return new NotFoundResponse();
     }
+
 }

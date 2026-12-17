@@ -7,8 +7,9 @@ $info = file_get_contents($root . '/appinfo/info.xml');
 $routes = file_get_contents($root . '/appinfo/routes.php');
 $listener = file_get_contents($root . '/lib/Listener/NavigationListener.php');
 $controller = file_get_contents($root . '/lib/Controller/EntryController.php');
+$targetCatalog = file_get_contents($root . '/lib/Service/SuiteTargetCatalog.php');
 
-foreach ([$info, $routes, $listener, $controller] as $source) {
+foreach ([$info, $routes, $listener, $controller, $targetCatalog] as $source) {
     if ($source === false) {
         throw new RuntimeException('OrgSuite-Vertragsdatei konnte nicht gelesen werden.');
     }
@@ -16,7 +17,7 @@ foreach ([$info, $routes, $listener, $controller] as $source) {
 if (str_contains($info, '<navigations>')) {
     throw new RuntimeException('Suite-Einstiege muessen benutzerbezogen registriert werden.');
 }
-foreach (["'entry#ad'", "'entry#br'"] as $contract) {
+foreach (["'entry#flz'", "'entry#br'", "'entry#ds'"] as $contract) {
     if (!str_contains($routes, $contract)) {
         throw new RuntimeException("Suite-Route fehlt: {$contract}");
     }
@@ -31,8 +32,18 @@ foreach (['NoAdminRequired', 'NoCSRFRequired', 'RedirectResponse', 'NotFoundResp
         throw new RuntimeException("Weiterleitungsvertrag fehlt: {$contract}");
     }
 }
-foreach (['adcalendar', 'adplaner', 'adurlaub', 'adroom'] as $appId) {
-    if (!str_contains($listener, "'{$appId}'") || !str_contains($controller, "'app' => '{$appId}'")) throw new RuntimeException("AD-Suite-Ziel fehlt: {$appId}");
+foreach ([$listener, $controller] as $consumer) {
+    if (!str_contains($consumer, 'SuiteTargetCatalog') || !str_contains($consumer, 'forSuite')) {
+        throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig aus dem gemeinsamen Zielkatalog konsumiert.');
+    }
+}
+foreach (['ProductFamilyReader', 'menuTargetsByFamily'] as $catalogContract) {
+    if (!str_contains($targetCatalog, $catalogContract)) throw new RuntimeException("ProductFamily-V1-Quelle fehlt in der gemeinsamen Zielprojektion: {$catalogContract}");
+}
+foreach (['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment'] as $appId) {
+    if (str_contains($listener, "'{$appId}'") || str_contains($controller, "'app' => '{$appId}'")) {
+        throw new RuntimeException("FLZ-Produkt bleibt außerhalb des Katalogs festgeschrieben: {$appId}");
+    }
 }
 
 echo "OrgSuite navigation contract passed\n";
