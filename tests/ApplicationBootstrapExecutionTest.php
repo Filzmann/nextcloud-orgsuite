@@ -17,8 +17,10 @@ namespace {
     use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
     use OCA\OrgSuite\AppInfo\Application;
     use OCA\OrgSuite\Privacy\OrgSuiteProcessingMetadataProviderListener;
+    use OCA\OrgSuite\Listener\DemoContentStateChangedListener;
     use OCA\OrgSuite\Listener\NavigationListener;
     use OCA\OrgSuite\Listener\SuiteAssetsListener;
+    use OCA\OrgSuite\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
     use OCP\AppFramework\Bootstrap\IBootContext;
     use OCP\AppFramework\Bootstrap\IRegistrationContext;
     use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -40,6 +42,7 @@ namespace {
         [RegisterProcessingMetadataProvidersEvent::class, OrgSuiteProcessingMetadataProviderListener::class],
         [LoadAdditionalEntriesEvent::class, NavigationListener::class],
         [BeforeTemplateRenderedEvent::class, SuiteAssetsListener::class],
+        [DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class],
     ]) {
         throw new RuntimeException('OrgSuite-Bootstrap registriert nicht alle Listener.');
     }

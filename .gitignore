@@ -1,5 +1,9 @@
 .DS_Store
 *.log
 node_modules/
-vendor/
+vendor/*
 
+
+# flz-shared Vendor-Bundle tracken
+!/vendor/flz-shared/
+!/vendor/flz-shared/**
