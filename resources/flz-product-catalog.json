@@ -114,6 +114,20 @@
             "website": "https://simonbeyer.de/filzmann/"
         },
         {
+            "id": "flzibf",
+            "kind": "product",
+            "suite": "flz",
+            "order": 87,
+            "route": "flzibf.page.index",
+            "productLabel": "Filzmann IBF",
+            "navigationLabel": "IBF",
+            "standalone": true,
+            "menu": true,
+            "fullSuiteBundle": false,
+            "productBundle": false,
+            "website": "https://simonbeyer.de/filzmann/"
+        },
+        {
             "id": "flz_organization",
             "kind": "product",
             "suite": "flz",
