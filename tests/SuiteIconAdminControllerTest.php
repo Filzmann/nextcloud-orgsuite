@@ -128,6 +128,7 @@ namespace {
 }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\AppInfo\Application;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Controller\SuiteIconAdminController;
@@ -163,7 +164,7 @@ namespace {
         public function isEnabledForUser($appId, $user = null): bool { return false; }
         public function isInstalled($appId): bool { return in_array($appId, $this->installed, true); }
     };
-    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $availability = new SuiteAvailabilityService($apps, $catalog);
     $factory = new FakeIconAppDataFactory();
     $uploads = new SuiteIconUploadService($factory);

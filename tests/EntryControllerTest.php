@@ -35,6 +35,7 @@ namespace OCA\OrgSuite\AppInfo {
 }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Controller\EntryController;
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
@@ -63,7 +64,7 @@ namespace {
         public function isEnabledForUser($appId, $user = null): bool { return in_array($appId, $this->enabledApps, true); }
     };
 
-    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $controller = new EntryController($request, $apps, $session, $url, $catalog);
     $flz = $controller->flz();
     if (!$flz instanceof RedirectResponse || $flz->redirectURL !== '/route/flzplaner.page.index') {
@@ -104,7 +105,7 @@ namespace {
         throw new RuntimeException('Filzmann Recruitment ist kein katalogisiertes Suite-Ziel.');
     }
 
-    $missingCatalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $missingCatalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     if (!(new EntryController($request, $recruitmentApps, $session, $url, $missingCatalog))->flz() instanceof NotFoundResponse) {
         throw new RuntimeException('Fehlender Katalogprovider darf kein unsicheres Fallbackziel erzeugen.');
     }

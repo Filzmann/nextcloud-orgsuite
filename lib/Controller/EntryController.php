@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\Controller;
 
 use OCA\OrgSuite\AppInfo\Application;
-use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -26,7 +26,7 @@ final class EntryController extends Controller {
         private IAppManager $appManager,
         private IUserSession $userSession,
         private IURLGenerator $url,
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }

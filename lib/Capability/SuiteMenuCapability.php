@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\Capability;
 
 use OCA\OrgSuite\Service\SuiteMenuSettingsService;
-use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\Capabilities\ICapability;
 
 /**
@@ -21,7 +21,7 @@ final class SuiteMenuCapability implements ICapability
 
     public function __construct(
         private SuiteMenuSettingsService $menu,
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
     )
     {
     }

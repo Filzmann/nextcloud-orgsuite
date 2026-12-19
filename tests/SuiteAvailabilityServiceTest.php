@@ -23,6 +23,7 @@ namespace OCA\OrgSuite\AppInfo {
 namespace {
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Service\SuiteAvailabilityService;
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use OCP\App\IAppManager;
     use function OCA\OrgSuite\Tests\Support\assertSameValue;
@@ -32,7 +33,7 @@ namespace {
         public function isEnabledForUser($appId, $user = null): bool { return false; }
         public function isInstalled($appId): bool { return in_array($appId, $this->installed, true); }
     };
-    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $availability = new SuiteAvailabilityService($apps, $catalog);
 
     // Nur wenn mindestens eine Katalog-App der Suite installiert ist, sind deren Einstellungen sichtbar.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OrgSuite\Service;
 
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\App\IAppManager;
 
 /**
@@ -21,7 +22,7 @@ final class SuiteAvailabilityService {
 
     public function __construct(
         private IAppManager $appManager,
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
     ) {
     }
 

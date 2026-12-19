@@ -9,6 +9,7 @@ namespace OCP\Capabilities { interface ICapability { public function getCapabili
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Capability\SuiteMenuCapability;
     use OCA\OrgSuite\Service\ProductFamilyReader;
     use OCA\OrgSuite\Service\SuiteMenuSettingsService;
@@ -35,7 +36,7 @@ namespace {
         public function setValueString(string $appId, string $key, string $value): void { $this->values[$appId][$key] = $value; }
     };
 
-    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $targets = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $expectedMenuApps = [
         'flz' => ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
         'br' => ['brtop', 'brstunden', 'brsprechstundenbuch'],
@@ -74,7 +75,7 @@ namespace {
     };
     $manager->provider = new SuiteMenuCapability(
         new SuiteMenuSettingsService($config),
-        new SuiteTargetCatalog(new ProductFamilyReader($manager), new \OCA\OrgSuite\Tests\Support\FakeL10N()),
+        new SuiteCatalogProvider(new SuiteTargetCatalog(new ProductFamilyReader($manager), new \OCA\OrgSuite\Tests\Support\FakeL10N())),
     );
     $config->failRead = true;
     assertThrows(
