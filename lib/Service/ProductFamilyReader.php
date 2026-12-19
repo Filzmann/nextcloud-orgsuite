@@ -19,6 +19,11 @@ use Throwable;
  *
  * Nur menu=true-Ziele werden als Menüziele geliefert. Ungültige oder fremde
  * Einträge werden defensiv ignoriert (fail-closed); bekannte Familien: flz, br, ds.
+ *
+ * Versionshandshake (FR-02): Deklariert eine App im Payload ein 'version'-Feld,
+ * muss diese Version in SUPPORTED_CONTRACT_VERSIONS liegen, sonst wird der Eintrag
+ * verworfen (fail-closed: keine Rechte, keine Fallback-Daten). Ein fehlendes
+ * version-Feld ist ein Legacy-V1-Eintrag (vor dem Handshake) und bleibt gültig.
  */
 final class ProductFamilyReader {
     public const FAMILIES = [
@@ -26,6 +31,15 @@ final class ProductFamilyReader {
         'br',
         'ds',
     ];
+
+    /** Vom Consumer unterstützte ProductFamily-Vertragsversionen (Handshake). */
+    public const SUPPORTED_CONTRACT_VERSIONS = [
+        '1.0',
+    ];
+
+    public static function supportsContractVersion(string $version): bool {
+        return in_array($version, self::SUPPORTED_CONTRACT_VERSIONS, true);
+    }
 
     public function __construct(
         private ?CapabilitiesManager $capabilitiesManager = null,
@@ -56,6 +70,11 @@ final class ProductFamilyReader {
             $label = $family['navigationLabel'] ?? null;
             $route = $family['route'] ?? null;
             $order = $family['order'] ?? null;
+            $version = $family['version'] ?? null;
+            if ($version !== null && (!is_string($version) || !self::supportsContractVersion($version))) {
+                // Deklarierte, nicht unterstützte Vertragsversion: fail-closed verwerfen.
+                continue;
+            }
             $labelLength = is_string($label) ? preg_match_all('/./us', $label) : false;
             if (!is_string($suite) || !in_array($suite, self::FAMILIES, true)
                 || !is_string($label) || $label === '' || $labelLength === false || $labelLength > 80

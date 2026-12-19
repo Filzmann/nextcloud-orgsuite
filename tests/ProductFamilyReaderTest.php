@@ -48,5 +48,23 @@ namespace {
     $reader = new ProductFamilyReader(null);
     assertSameValue(['flz' => [], 'br' => [], 'ds' => []], $reader->menuTargetsByFamily(), 'Ohne CapabilitiesManager dürfen keine Ziele erfunden werden.');
 
+    // Versionshandshake (FR-02): deklarierte unterstützte Version (1.0) wird akzeptiert,
+    // deklarierte nicht unterstützte Versionen werden fail-closed verworfen,
+    // fehlende Version bleibt als Legacy-V1-Eintrag erhalten.
+    $versioned = productFamilyCapabilities();
+    $versioned['flzcalendar']['product_family']['version'] = '1.0';
+    $versioned['flzplaner']['product_family']['version'] = '2.0';
+    $versioned['flzurlaub']['product_family']['version'] = '0.9';
+    $versioned['flzrooms']['product_family']['version'] = 42;
+    $targets = (new ProductFamilyReader(fakeCapabilitiesManager($versioned)))->menuTargetsByFamily();
+    assertSameValue(
+        ['flzcalendar', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
+        array_column($targets['flz'], 'app'),
+        'Einträge mit deklarierter, nicht unterstützter Vertragsversion dürfen nicht als Menüziele erscheinen (flzplaner 2.0, flzurlaub 0.9, flzrooms 42 fallen heraus; flzcalendar 1.0 bleibt).',
+    );
+    assertSameValue(true, ProductFamilyReader::supportsContractVersion('1.0'), 'Version 1.0 muss unterstützt sein.');
+    assertSameValue(false, ProductFamilyReader::supportsContractVersion('2.0'), 'Version 2.0 darf nicht unterstützt sein.');
+    assertSameValue(false, ProductFamilyReader::supportsContractVersion(''), 'Leere Version darf nicht unterstützt sein.');
+
     echo "OrgSuite product family reader tests passed\n";
 }

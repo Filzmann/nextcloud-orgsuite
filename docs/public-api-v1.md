@@ -30,8 +30,8 @@ The targets are not maintained app-locally in OrgSuite. Each app declares its
 own menu target via its public `ProductFamily` V1 capability:
 
 ```
-['<appId>' => ['product_family' => ['family' => string, 'navigationLabel' => string,
- 'order' => int, 'route' => string, 'menu' => bool]]]
+['<appId>' => ['product_family' => ['version' => string, 'family' => string,
+ 'navigationLabel' => string, 'order' => int, 'route' => string, 'menu' => bool]]]
 ```
 
 Only `menu=true` targets become menu targets. Known families: `flz`, `br`,
@@ -39,6 +39,15 @@ Only `menu=true` targets become menu targets. Known families: `flz`, `br`,
 `ProductFamilyReader` reads the capabilities of activated apps only; the
 activation check (`IAppManager::isInstalled`) is part of the contract and
 fails closed.
+
+**Versionshandshake (FR-02):** `version` is the app's
+`PublicApi\V1\Contract::VERSION` (additive field). `ProductFamilyReader`
+accepts an entry only if its declared `version` is in
+`ProductFamilyReader::SUPPORTED_CONTRACT_VERSIONS` (`1.0`); an entry with a
+declared, unsupported version is dropped fail-closed (no menu target, no
+rights, no fallback). A missing `version` is a legacy V1 entry and stays valid
+until the app migrates. The `SuiteMenuCapability` payload carries the same
+handshake as `['orgsuite' => ['contract_version' => string, 'menu_enabled' => bool, 'menu_apps' => ...]]`.
 
 ## SuiteCatalogProvider
 
