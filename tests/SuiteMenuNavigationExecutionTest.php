@@ -15,6 +15,7 @@ namespace OCP\App { interface IAppManager { public function isEnabledForUser($ap
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Listener\NavigationListener;
     use OCA\OrgSuite\Service\SuiteLabelSettingsService;
@@ -38,7 +39,7 @@ namespace {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName; }
         public function imagePath(string $appName, string $file): string { return '/image/' . $appName . '/' . $file; }
     };
-    $catalog = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $catalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $config = new class implements IAppConfig {
         public array $values = ['orgsuite' => []];
         public function getValueString(string $appId, string $key, string $default = ''): string { return $this->values[$appId][$key] ?? $default; }

@@ -7,7 +7,7 @@ namespace OCA\OrgSuite\Listener;
 use OCA\OrgSuite\Service\ExternalLinkSettingsService;
 use OCA\OrgSuite\Service\SuiteLabelSettingsService;
 use OCA\OrgSuite\Service\SuiteMenuSettingsService;
-use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Services\IInitialState;
@@ -24,7 +24,7 @@ use OCP\Util;
  */
 final class SuiteAssetsListener implements IEventListener {
     public function __construct(
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
         private IAppManager $appManager,
         private IUserSession $userSession,
         private IURLGenerator $url,

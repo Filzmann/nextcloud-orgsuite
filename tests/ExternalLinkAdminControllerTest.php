@@ -22,6 +22,7 @@ namespace OCA\OrgSuite\AppInfo {
 }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Controller\ExternalLinkAdminController;
     use OCA\OrgSuite\Service\ExternalLinkSettingsService;
@@ -48,7 +49,7 @@ namespace {
     };
     $groups = new class implements IGroupManager { public function isAdmin(string $uid): bool { return $uid === 'admin-user'; } };
     $service = new ExternalLinkSettingsService($config);
-    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $targets = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $payload = [['id' => 'flz-docs', 'suite' => 'flz', 'label' => 'Dokumentation', 'url' => 'https://docs.example.test', 'active' => true, 'openMode' => 'new']];
     $order = $targets->keysBySuite();
     array_unshift($order['flz'], 'external:flz-docs');

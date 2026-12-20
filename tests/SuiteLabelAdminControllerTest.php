@@ -49,6 +49,7 @@ namespace OCP\AppFramework\Http { final class JSONResponse { public function __c
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Controller\SuiteLabelAdminController;
     use OCA\OrgSuite\Service\SuiteAvailabilityService;
@@ -104,7 +105,7 @@ namespace {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName . '/' . ($arguments['suite'] ?? ''); }
     };
     $service = new SuiteLabelSettingsService($config);
-    $availability = new SuiteAvailabilityService($apps, new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
+    $availability = new SuiteAvailabilityService($apps, new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N())));
     $uploads = new SuiteIconUploadService(new EmptyIconFactory());
 
     $build = static fn(IUserSession $s): SuiteLabelAdminController => new SuiteLabelAdminController($request, $s, $groups, $service, $availability, $uploads, $url, new \OCA\OrgSuite\Tests\Support\FakeL10N());

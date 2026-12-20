@@ -7,7 +7,7 @@ namespace OCA\OrgSuite\Listener;
 use OCA\OrgSuite\AppInfo\Application;
 use OCA\OrgSuite\Service\SuiteLabelSettingsService;
 use OCA\OrgSuite\Service\SuiteMenuSettingsService;
-use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -28,7 +28,7 @@ final class NavigationListener implements IEventListener {
         private IAppManager $appManager,
         private INavigationManager $navigation,
         private IURLGenerator $url,
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
         private SuiteLabelSettingsService $labels,
         private SuiteMenuSettingsService $menu,
     ) {

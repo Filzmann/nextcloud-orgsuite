@@ -10,17 +10,17 @@ namespace {
 $catalog = new FlzProductCatalog();
 assertSameValue(1, $catalog->version(), 'Katalogversion muss 1 sein.');
 assertSameValue(
-    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
+    ['orgsuite', 'flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flzibf', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
     array_column($catalog->entries(), 'id'),
     'Katalogeinträge müssen vollständig geladen werden.'
 );
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flzibf', 'flz_organization', 'flz_permission_matrix', 'flz_data_protection'],
     array_column($catalog->products(), 'id'),
     'Produktliste muss nach Katalogreihenfolge sortiert sein.'
 );
 assertSameValue(
-    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut'],
+    ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flzibf'],
     array_column($catalog->menuProducts('flz'), 'id'),
     'FLZ-Menüprodukte: alle FLZ-Produkte außer flz_organization (admin-only, menü-frei) und außer den Governance-Apps der Datenschutz-Suite.'
 );

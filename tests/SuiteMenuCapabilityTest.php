@@ -9,6 +9,8 @@ namespace OCP\Capabilities { interface ICapability { public function getCapabili
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\PublicApi\V1\Contract;
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Capability\SuiteMenuCapability;
     use OCA\OrgSuite\Service\ProductFamilyReader;
     use OCA\OrgSuite\Service\SuiteMenuSettingsService;
@@ -35,7 +37,7 @@ namespace {
         public function setValueString(string $appId, string $key, string $value): void { $this->values[$appId][$key] = $value; }
     };
 
-    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
+    $targets = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $expectedMenuApps = [
         'flz' => ['flzcalendar', 'flzplaner', 'flzurlaub', 'flzrooms', 'flzrecruitment', 'flzbqplanung', 'flz_akut', 'flz_kapazitaet'],
         'br' => ['brtop', 'brstunden', 'brsprechstundenbuch'],
@@ -43,16 +45,16 @@ namespace {
     ];
 
     $capability = new SuiteMenuCapability(new SuiteMenuSettingsService($config), $targets);
-    assertSameValue(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'Ohne gespeicherten Wert muss die Capability menu_enabled=true und die Menü-App-IDs je Suite melden (Default).');
+    assertSameValue(['orgsuite' => ['contract_version' => '1.0', 'menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'Ohne gespeicherten Wert muss die Capability menu_enabled=true und die Menü-App-IDs je Suite melden (Default).');
 
     $config->setValueString('orgsuite', 'menu_enabled', '1');
-    assertSameValue(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'menu_enabled=1 muss true plus menu_apps melden.');
+    assertSameValue(['orgsuite' => ['contract_version' => '1.0', 'menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'menu_enabled=1 muss true plus menu_apps melden.');
 
     $config->setValueString('orgsuite', 'menu_enabled', '0');
-    assertSameValue(['orgsuite' => ['menu_enabled' => false, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'menu_enabled=0 muss false melden; menu_apps bleibt als Kataloginformation erhalten.');
+    assertSameValue(['orgsuite' => ['contract_version' => '1.0', 'menu_enabled' => false, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'menu_enabled=0 muss false melden; menu_apps bleibt als Kataloginformation erhalten.');
 
     $config->setValueString('orgsuite', 'menu_enabled', 'kaputt');
-    assertSameValue(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'Ein ungültiger gespeicherter Wert muss defensiv als Default (true) gelesen werden.');
+    assertSameValue(['orgsuite' => ['contract_version' => '1.0', 'menu_enabled' => true, 'menu_apps' => $expectedMenuApps]], $capability->getCapabilities(), 'Ein ungültiger gespeicherter Wert muss defensiv als Default (true) gelesen werden.');
 
     // Wie Nextcloud ruft der Manager bei jeder Aggregation auch OrgSuite auf.
     $manager = new class extends \OC\CapabilitiesManager
@@ -74,7 +76,7 @@ namespace {
     };
     $manager->provider = new SuiteMenuCapability(
         new SuiteMenuSettingsService($config),
-        new SuiteTargetCatalog(new ProductFamilyReader($manager), new \OCA\OrgSuite\Tests\Support\FakeL10N()),
+        new SuiteCatalogProvider(new SuiteTargetCatalog(new ProductFamilyReader($manager), new \OCA\OrgSuite\Tests\Support\FakeL10N())),
     );
     $config->failRead = true;
     assertThrows(
@@ -88,12 +90,23 @@ namespace {
     assertSameValue(2, $manager->calls, 'Alle Suiten müssen mit einer einzigen inneren Capability-Abfrage auskommen.');
     assertSameValue(
         [
+            'contract_version' => '1.0',
             'menu_enabled' => false,
             'menu_apps' => $expectedMenuApps,
         ],
         $result['orgsuite'] ?? null,
         'Nach einem Fehler muss die nächste Aggregation wieder alle Menüziele und den aktuellen Schalter liefern.',
     );
+
+    // Versionshandshake (FR-02): die Capability deklariert die Vertragsversion des SuiteMenu-V1-Vertrags.
+    assertSameValue('orgsuite', Contract::APP_ID, 'Contract::APP_ID muss orgsuite sein.');
+    assertSameValue('1.0', Contract::VERSION, 'Contract::VERSION muss 1.0 sein.');
+    assertSameValue(true, Contract::supports('1.0'), 'Contract::supports muss 1.0 bestätigen.');
+    assertSameValue(false, Contract::supports('2.0'), 'Contract::supports darf 2.0 nicht bestätigen.');
+    assertSameValue(false, Contract::supports(''), 'Contract::supports darf leere Version nicht bestätigen.');
+    $payload = $capability->getCapabilities();
+    assertSameValue(Contract::VERSION, $payload['orgsuite']['contract_version'] ?? null, 'SuiteMenuCapability muss contract_version = Contract::VERSION führen (Handshake).');
+    assertSameValue(['contract_version', 'menu_enabled', 'menu_apps'], array_keys($payload['orgsuite']), 'SuiteMenu-Payload bleibt exakt [contract_version, menu_enabled, menu_apps].');
 
     echo "OrgSuite suite menu capability tests passed\n";
 }

@@ -7,7 +7,7 @@ namespace OCA\OrgSuite\Controller;
 use InvalidArgumentException;
 use OCA\OrgSuite\AppInfo\Application;
 use OCA\OrgSuite\Service\ExternalLinkSettingsService;
-use OCA\OrgSuite\Service\SuiteTargetCatalog;
+use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -22,7 +22,7 @@ final class ExternalLinkAdminController extends Controller {
         private IUserSession $session,
         private IGroupManager $groups,
         private ExternalLinkSettingsService $links,
-        private SuiteTargetCatalog $targets,
+        private SuiteCatalogProvider $targets,
         private IL10N $l10n,
     ) {
         parent::__construct(Application::APP_ID, $request);

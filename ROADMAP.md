@@ -8,7 +8,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 ## Aktueller Fokus
 
 - Gemeinsame FLZ-/BR-Navigation und den administrativen Einstieg für Organisations- und Freigabeverträge auf einem realitätsnahen Staging abnehmen.
-- Dabei auch die globale, rein visuelle Links-rechts-Anordnung der LocalBase-Organigrammkarten prüfen; die fachliche Gruppenreihenfolge bleibt davon getrennt.
+- Dabei auch die globale, rein visuelle Links-rechts-Anordnung der Organigrammkarten in flz_organization prüfen; die fachliche Gruppenreihenfolge bleibt davon getrennt.
 - Standalone- und Mehrproduktzustände einschließlich deaktivierter Zielapps zuverlässig prüfen.
 - Den katalogisierten BQ-Planer in Standalone- und Mehrproduktzuständen
   prüfen; seine Bundle-Freigabe bleibt ein getrenntes Release-Gate.
@@ -23,7 +23,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 ## Geplante Erweiterungen
 
 - Neue Navigationsziele werden nur gemeinsam mit einer tatsächlich vorhandenen Fachapp aufgenommen.
-- Der Adminbereich wächst nur mit freigegebenen app-übergreifenden LocalBase-Verträgen; app-spezifische Einstellungen bleiben in der Fachapp.
+- Der Adminbereich wächst nur mit freigegebenen app-übergreifenden flz_organization-Verträgen; app-spezifische Einstellungen bleiben in der Fachapp.
 - OrgSuite bleibt frei von Fachdaten und fachlichen Berechtigungserweiterungen.
 
 ## Vor der Umsetzung zu klären
@@ -55,6 +55,32 @@ Capability-Verträge bleiben sprachneutral. PHP-/JavaScript-Übergabe,
 Fallback, Platzhalter und Escaping werden app-lokal geprüft.
 
 ## Entscheidungen
+
+### 2026-12-19 – DC-01 Demo-Content: Nichtanwendbarkeit für orgsuite (kein eigenes Demo-Pack)
+
+Entscheidung (fachlich begründet, im Auftrag DC-01 vom 19.12.2026 geprüft): orgsuite
+trägt **keinen eigenen Demo-Content** und implementiert bewusst **kein**
+`DemoContentPackInterface`-Pack. Begründung: OrgSuite ist reine Suite-Infrastruktur
+(Navigation, gemeinsamer Admin-Einstieg); laut AGENTS.md besitzt orgsuite keine
+Fachdaten, und DC-01 weist orgsuite ausdrücklich als „keine Fachapp mit eigenen
+fachlichen Demo-Daten“ aus. Die einzigen persistenten orgsuite-Daten sind
+Admin-Konfiguration (externe Menülinks, Suite-Bezeichnungen, Icons, Reihenfolge) —
+ein synthetisches Link-Pack würde sichtbare Menülinks erzeugen, die von echten,
+vom Admin gepflegten Links nicht unterscheidbar wären („Ein sichtbarer Link ist
+keine Berechtigung“), und wäre damit ein künstliches Pack ohne fachlichen Nutzen.
+
+Umgesetzt stattdessen: `DemoContentStateChangedListener` hört das gemeinsame
+`DemoContentStateChangedEvent` (flz_shared-Vertrag V1, Vendor-Bundle
+`vendor/flz-shared` neu gerollt via `build-app-bundle.php --app-id=orgsuite
+--app-namespace=OrgSuite`, Lock `flz-shared.lock.json`) und bildet `setActive()`
+1:1 auf den app-eigenen AppConfig-Status `demo_content_active` ab
+(`DemoContentStateService`), damit die zentrale DPO-Steuerung (Gruppe
+„Datenschutzbeauftragte“ im Adminbereich von flz_organization) orgsuite sauber
+mitabbildet. Es gibt keine DemoAdminController-/occ-Routen und keine Demokonten,
+da kein fachlicher Demo-Content existiert. TDD-Tests:
+`tests/Listener/DemoContentStateChangedListenerTest.php`,
+`tests/Service/DemoContentStateServiceTest.php`, Bootstrap-Registrierung in
+`tests/ApplicationBootstrapExecutionTest.php`.
 
 ### 2026-11-29 – Monetarisierungsstrategie und Vendor-Hub (flzroom-compatibel)
 

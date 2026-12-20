@@ -8,8 +8,10 @@ $routes = file_get_contents($root . '/appinfo/routes.php');
 $listener = file_get_contents($root . '/lib/Listener/NavigationListener.php');
 $controller = file_get_contents($root . '/lib/Controller/EntryController.php');
 $targetCatalog = file_get_contents($root . '/lib/Service/SuiteTargetCatalog.php');
+$publicContract = file_get_contents($root . '/lib/PublicApi/V1/Contract.php');
+$publicProvider = file_get_contents($root . '/lib/PublicApi/V1/SuiteCatalogProvider.php');
 
-foreach ([$info, $routes, $listener, $controller, $targetCatalog] as $source) {
+foreach ([$info, $routes, $listener, $controller, $targetCatalog, $publicContract, $publicProvider] as $source) {
     if ($source === false) {
         throw new RuntimeException('OrgSuite-Vertragsdatei konnte nicht gelesen werden.');
     }
@@ -33,8 +35,21 @@ foreach (['NoAdminRequired', 'NoCSRFRequired', 'RedirectResponse', 'NotFoundResp
     }
 }
 foreach ([$listener, $controller] as $consumer) {
-    if (!str_contains($consumer, 'SuiteTargetCatalog') || !str_contains($consumer, 'forSuite')) {
-        throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig aus dem gemeinsamen Zielkatalog konsumiert.');
+    if (!str_contains($consumer, 'SuiteCatalogProvider') || !str_contains($consumer, 'forSuite')) {
+        throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig über den öffentlichen V1-Katalog (SuiteCatalogProvider) konsumiert.');
+    }
+    if (str_contains($consumer, 'Service\\SuiteTargetCatalog')) {
+        throw new RuntimeException('Consumer dürfen den internen SuiteTargetCatalog nicht direkt verwenden.');
+    }
+}
+foreach (["APP_ID = 'orgsuite'", "VERSION = '1.0'", 'function supports'] as $contract) {
+    if (!str_contains($publicContract, $contract)) {
+        throw new RuntimeException("Öffentlicher Vertrags-Handshake fehlt: {$contract}");
+    }
+}
+foreach (['SuiteTargetCatalog', 'forSuite', 'menuAppIdsBySuite'] as $contract) {
+    if (!str_contains($publicProvider, $contract)) {
+        throw new RuntimeException("Öffentlicher Katalog-Provider fehlt: {$contract}");
     }
 }
 foreach (['ProductFamilyReader', 'menuTargetsByFamily'] as $catalogContract) {
