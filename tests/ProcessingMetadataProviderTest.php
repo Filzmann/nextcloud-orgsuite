@@ -26,7 +26,7 @@ namespace {
     if ($catalog->appId() !== 'orgsuite') {
         throw new RuntimeException('Processing-Metadata-Provider und Katalog verwenden nicht die kanonische App-ID.');
     }
-    if ($catalog->processingIds() !== ["suite_administration"]) {
+    if ($catalog->processingIds() !== ['suite_administration', 'suite_access_preview']) {
         throw new RuntimeException('Der app-lokale Processing-Katalog ist unvollständig.');
     }
     if (array_key_exists('personal_runtime_data', $catalog->toArray())) {

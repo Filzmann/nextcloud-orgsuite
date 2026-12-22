@@ -15,6 +15,7 @@ namespace OCP\App { interface IAppManager { public function isEnabledForUser($ap
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\Tests\Support\NavigationFixture;
     use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Listener\NavigationListener;
@@ -29,7 +30,13 @@ namespace {
     use OCP\IUserSession;
     use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
-    $user = new class implements IUser {};
+    $user = new class implements IUser
+    {
+        public function getUID(): string
+        {
+            return 'ordinary';
+        }
+    };
     $session = new class($user) implements IUserSession { public function __construct(private ?IUser $user) {} public function getUser(): ?IUser { return $this->user; } };
     $apps = new class implements IAppManager {
         public array $enabled = ['flzurlaub', 'brstunden'];
@@ -55,7 +62,7 @@ namespace {
 
     // Default (kein gespeicherter Wert): Menüs werden registriert.
     $defaultNavigation = $buildNavigation();
-    (new NavigationListener($session, $apps, $defaultNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $defaultNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if (array_column(array_map(static fn(callable $entry): array => $entry(), $defaultNavigation->entries), 'id') !== ['orgsuite-flz', 'orgsuite-br']) {
         throw new RuntimeException('Default menu_enabled=1 muss die Suite-Navigation registrieren.');
     }
@@ -63,7 +70,7 @@ namespace {
     // menu_enabled=1: Menüs werden registriert.
     $config->setValueString('orgsuite', 'menu_enabled', '1');
     $enabledNavigation = $buildNavigation();
-    (new NavigationListener($session, $apps, $enabledNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $enabledNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if (array_column(array_map(static fn(callable $entry): array => $entry(), $enabledNavigation->entries), 'id') !== ['orgsuite-flz', 'orgsuite-br']) {
         throw new RuntimeException('menu_enabled=1 muss die Suite-Navigation registrieren.');
     }
@@ -71,7 +78,7 @@ namespace {
     // menu_enabled=0: Keine Navigationseinträge.
     $config->setValueString('orgsuite', 'menu_enabled', '0');
     $disabledNavigation = $buildNavigation();
-    (new NavigationListener($session, $apps, $disabledNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $disabledNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if ($disabledNavigation->entries !== []) {
         throw new RuntimeException('menu_enabled=0 darf keine Suite-Navigation registrieren.');
     }

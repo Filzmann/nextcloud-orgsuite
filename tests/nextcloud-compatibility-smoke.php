@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 return [
-    // Navigation infrastructure has no own public privacy/permission provider.
-    'providerRegistrations' => [],
+    'providerRegistrations' => [
+        'flz_permission_matrix' => [
+            \OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent::class,
+        ],
+    ],
     'uiPath' => '/index.php/apps/orgsuite/flz',
     'preGrantUiStatuses' => [303],
     'postGrantUiStatuses' => [303],

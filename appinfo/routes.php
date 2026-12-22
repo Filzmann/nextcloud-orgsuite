@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'routes' => [
+        ['name' => 'preview#index', 'url' => '/preview', 'verb' => 'GET'],
+        ['name' => 'preview#show', 'url' => '/preview', 'verb' => 'POST'],
         ['name' => 'entry#flz', 'url' => '/flz', 'verb' => 'GET'],
         ['name' => 'entry#br', 'url' => '/br', 'verb' => 'GET'],
         ['name' => 'entry#ds', 'url' => '/ds', 'verb' => 'GET'],

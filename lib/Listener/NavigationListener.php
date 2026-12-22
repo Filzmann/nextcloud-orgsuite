@@ -7,8 +7,9 @@ namespace OCA\OrgSuite\Listener;
 use OCA\OrgSuite\AppInfo\Application;
 use OCA\OrgSuite\Service\SuiteLabelSettingsService;
 use OCA\OrgSuite\Service\SuiteMenuSettingsService;
-use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
-use OCP\App\IAppManager;
+use OCA\OrgSuite\Service\SuiteVisibility;
+use OCA\OrgSuite\Service\PreviewAccess;
+use OCP\IL10N;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\INavigationManager;
@@ -19,18 +20,19 @@ use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 /**
  * Zweck: Zeigt pro Fachbereich genau einen App-Einstieg und vermeidet Links auf vollstaendig deaktivierte Suiten.
- * Vertrag: Die Sichtbarkeit prueft nur die Nextcloud-Appfreigabe. Fachliche Berechtigungen bleiben bei den Zielapps.
+ * Die Sichtbarkeit von Menüeinträgen verleiht keine Rechte in den Zielapps.
  * @template-extends IEventListener<LoadAdditionalEntriesEvent>
  */
 final class NavigationListener implements IEventListener {
     public function __construct(
         private IUserSession $userSession,
-        private IAppManager $appManager,
         private INavigationManager $navigation,
         private IURLGenerator $url,
-        private SuiteCatalogProvider $targets,
+        private SuiteVisibility $visibility,
         private SuiteLabelSettingsService $labels,
         private SuiteMenuSettingsService $menu,
+        private PreviewAccess $access,
+        private IL10N $l10n,
     ) {
     }
 
@@ -44,6 +46,19 @@ final class NavigationListener implements IEventListener {
             return;
         }
 
+        if ($this->access->canPreview($user))
+        {
+            $this->navigation->add(fn(): array => [
+                'id' => 'orgsuite-preview',
+                'type' => INavigationManager::TYPE_SETTINGS,
+                'app' => Application::APP_ID,
+                'href' => $this->url->linkToRoute('orgsuite.preview.index'),
+                'icon' => $this->url->imagePath('core', 'actions/user.svg'),
+                'name' => $this->l10n->t('Berechtigungsvorschau'),
+                'order' => 75,
+            ]);
+        }
+
         if (!$this->menu->menuEnabled()) {
             return;
         }
@@ -54,7 +69,8 @@ final class NavigationListener implements IEventListener {
     }
 
     private function addEntryWhenAvailable(string $suite, string $name, int $order, IUser $user): void {
-        if (!$this->hasEnabledTarget($suite, $user)) {
+        if ($this->visibility->entryRoute($suite, $user) === null)
+        {
             return;
         }
 
@@ -67,15 +83,5 @@ final class NavigationListener implements IEventListener {
             'name' => $name,
             'order' => $order,
         ]);
-    }
-
-    private function hasEnabledTarget(string $suite, IUser $user): bool {
-        foreach ($this->targets->forSuite($suite) as $target) {
-            if ($this->appManager->isEnabledForUser($target['app'], $user)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

@@ -48,7 +48,14 @@ final class ProductFamilyReader {
     /**
      * @return array{flz: list<array{app:string,route:string,label:string,order:int}>, br: list<array{app:string,route:string,label:string,order:int}>, ds: list<array{app:string,route:string,label:string,order:int}>}
      */
-    public function menuTargetsByFamily(): array {
+    public function menuTargetsByFamily(): array
+    {
+        return $this->targetsByFamily(false);
+    }
+
+    /** Die Vorschau umfasst zusätzlich validierte Apps ohne eigenes Menüziel. */
+    public function targetsByFamily(bool $includeNonMenu): array
+    {
         $result = array_fill_keys(self::FAMILIES, []);
         try {
             $capabilities = $this->capabilitiesManager?->getCapabilities() ?? [];
@@ -59,11 +66,13 @@ final class ProductFamilyReader {
             return $result;
         }
         foreach ($capabilities as $appId => $payload) {
-            if (!is_string($appId) || !is_array($payload)) {
+            if (!is_string($appId) || preg_match('/^[a-z][a-z0-9_]{1,63}$/D', $appId) !== 1 || !is_array($payload))
+            {
                 continue;
             }
             $family = $payload['product_family'] ?? null;
-            if (!is_array($family) || ($family['menu'] ?? null) !== true) {
+            if (!is_array($family) || !is_bool($family['menu'] ?? null) || (!$includeNonMenu && !$family['menu']))
+            {
                 continue;
             }
             $suite = $family['family'] ?? null;
@@ -79,11 +88,21 @@ final class ProductFamilyReader {
             if (!is_string($suite) || !in_array($suite, self::FAMILIES, true)
                 || !is_string($label) || $label === '' || $labelLength === false || $labelLength > 80
                 || !is_string($route) || preg_match('/^[a-z0-9_]+(\.[a-z0-9_]+){2}$/', $route) !== 1
-                || !is_int($order) || $order < 0
+                || !str_starts_with($route, $appId . '.') || !is_int($order) || $order < 0
             ) {
                 continue;
             }
-            $result[$suite][] = ['app' => $appId, 'route' => $route, 'label' => $label, 'order' => $order];
+            $target = [
+                'app' => $appId,
+                'route' => $route,
+                'label' => $label,
+                'order' => $order,
+            ];
+            if ($includeNonMenu)
+            {
+                $target['menu'] = $family['menu'];
+            }
+            $result[$suite][] = $target;
         }
         foreach ($result as $suite => $targets) {
             usort($result[$suite], static fn(array $left, array $right): int => [$left['order'], $left['app']] <=> [$right['order'], $right['app']]);

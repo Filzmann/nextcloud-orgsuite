@@ -61,6 +61,28 @@ Begründung verpflichtend.
 | C3 | OrgSuite ohne Fachdaten | OrgSuite-Routen, Oberfläche und administrativen Bereich auf Sitzungs-, Urlaubs-, Bewerbungs- oder andere Fachdaten prüfen. | OrgSuite hält und zeigt keine Fachdaten der Zielapps. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | C4 | Fehler einer Zielapp | Eine Zielapp in einer isolierten Testumgebung gezielt nicht erreichbar machen und eine andere Zielapp öffnen. | Die unabhängige Zielapp bleibt erreichbar; der Fehler erteilt keine Rechte und verändert keine Fachdaten. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
+### C5. Berechtigungsvorschau
+
+1. Mit einem synthetischen Testkonto ohne Fachrecht die Suite öffnen. Das
+   verweigerte Ziel fehlt in Einstieg und Quermenü. Die Suite-Weiterleitung
+   verwendet das erste zugängliche Ziel. Ohne Ziel entfällt der Haupteinstieg.
+2. Als Datenschutzbeauftragte oder Datenschutzbeauftragter im Kontomenü
+   **Berechtigungsvorschau** wählen. Die Benutzer-ID des Testkontos eingeben.
+   Menüs und App-Bereiche mit einer separaten Sitzung des Testkontos vergleichen.
+   Kontrollieren, dass die eigene Sitzung aktiv bleibt und die Vorschau keine
+   echten Datensätze, aktiven App-Links oder ausführbaren Fachaktionen enthält.
+3. App und Bereich per Tastatur aufklappen. Bei schmalem Fenster sichtbaren
+   Fokus, Zeilenumbruch und Scrollen prüfen. Objektabhängige Ansichten müssen
+   als Teilvorschau auffallen. Bei ausgefallenem Anbieter ist die Sichtbarkeit
+   unbekannt. **Vorschau beenden** öffnet ein leeres Formular.
+4. Die Fälle mit leerer, fehlender und besetzter DPO-Gruppe durchspielen.
+   Ein reines Admin-Konto erhält die Vorschau nur in den ersten beiden Fällen.
+   Nach Aufnahme des ersten Mitglieds ein bereits geöffnetes Formular als
+   Admin absenden. Erwartet wird 403. Beide Rollen sehen im eigenen Menü
+   alle aktiven Ziele und brauchen weiterhin die Rechte der jeweiligen App.
+5. POST ohne gültigen CSRF-Token, als gewöhnliche Person und mit unbekanntem
+   oder deaktiviertem Ziel prüfen. Jeder dieser Aufrufe bleibt ohne Vorschau.
+
 ## D. Administrativer Einstieg
 
 | ID | Was wird geprüft? | Auszuführende Schritte | Erwartetes Ergebnis | Ergebnis | Warum/Beleg/Abweichung |

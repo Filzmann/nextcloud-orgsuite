@@ -21,6 +21,8 @@ namespace OCP {
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\Tests\Support\NavigationFixture;
+    use OCA\OrgSuite\Service\SuiteNavigation;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Listener\SuiteAssetsListener;
     use OCA\OrgSuite\Service\ExternalLinkSettingsService;
@@ -38,7 +40,13 @@ namespace {
     use OCP\IUserSession;
     use OCP\Util;
 
-    $user = new class implements IUser {};
+    $user = new class implements IUser
+    {
+        public function getUID(): string
+        {
+            return 'ordinary';
+        }
+    };
     $session = new class($user) implements IUserSession { public function __construct(private ?IUser $user) {} public function getUser(): ?IUser { return $this->user; } };
     $apps = new class implements IAppManager {
         public function isEnabledForUser($appId, $user = null): bool { return in_array($appId, ['flzplaner', 'flzrecruitment', 'brtop'], true); }
@@ -68,7 +76,7 @@ namespace {
     ], $order, $targets->keysBySuite());
 
     $menu = new SuiteMenuSettingsService($config);
-    $listener = new SuiteAssetsListener($targets, $apps, $session, $url, $initialState, $links, $labels, $menu);
+    $listener = new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $initialState, $menu);
     $listener->handle(new Event());
     if (Util::$scripts !== [] || Util::$styles !== [] || $initialState->states !== []) throw new RuntimeException('Fremdes Event lädt Suite-Assets.');
     $listener->handle(new BeforeTemplateRenderedEvent());
@@ -108,7 +116,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    (new SuiteAssetsListener($targets, $apps, $loggedOut, $url, $anonymousState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($loggedOut, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $anonymousState, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (($anonymousState->states['suite-navigation'] ?? null) !== []) {
         throw new RuntimeException('Anonyme Sitzung erhält unerwartete Suite-Menüdaten.');
     }
@@ -118,7 +126,7 @@ namespace {
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
     $missingCatalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
-    (new SuiteAssetsListener($missingCatalog, $apps, $session, $url, $missingState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($session, new SuiteNavigation($missingCatalog, NavigationFixture::visibility($missingCatalog, $apps), $url, $links, $labels), $missingState, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (array_column($missingState->states['suite-navigation']['flz']['items'] ?? [], 'app') !== ['orgsuite-external-flz-docs']) {
         throw new RuntimeException('Fehlender Katalog erzeugt andere als die unabhängig validierten externen FLZ-Menüdaten.');
     }
@@ -130,7 +138,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    (new SuiteAssetsListener($targets, $allApps, $session, $url, $allState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $allApps), $url, $links, $labels), $allState, $menu))->handle(new BeforeTemplateRenderedEvent());
     foreach (['flz', 'br', 'ds'] as $suiteKey) {
         foreach ($allState->states['suite-navigation'][$suiteKey]['items'] ?? [] as $item) {
             if (($item['external'] ?? false) !== true && str_contains((string)($item['href'] ?? ''), '#')) {
@@ -149,7 +157,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $disabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $disabledState, $links, $labels, $menu);
+    $disabledListener = new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $disabledState, $menu);
     $disabledListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [] || Util::$styles !== []) {
         throw new RuntimeException('menu_enabled=0 darf keine Suite-Assets (Script/Style) registrieren.');
@@ -166,7 +174,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $enabledListener = new SuiteAssetsListener($targets, $apps, $session, $url, $enabledState, $links, $labels, $menu);
+    $enabledListener = new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $enabledState, $menu);
     $enabledListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
         throw new RuntimeException('menu_enabled=1 muss Suite-Script registrieren.');
@@ -186,7 +194,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    $defaultListener = new SuiteAssetsListener($targets, $apps, $session, $url, $defaultState, $links, $labels, $menu);
+    $defaultListener = new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $defaultState, $menu);
     $defaultListener->handle(new BeforeTemplateRenderedEvent());
     if (Util::$scripts !== [['orgsuite', 'suite-navigation']]) {
         throw new RuntimeException('Default menu_enabled muss Suite-Script registrieren.');
@@ -204,7 +212,7 @@ namespace {
         public array $states = [];
         public function provideInitialState(string $key, $data): void { $this->states[$key] = $data; }
     };
-    (new SuiteAssetsListener($targets, $apps, $session, $url, $gremiumState, $links, $labels, $menu))->handle(new BeforeTemplateRenderedEvent());
+    (new SuiteAssetsListener($session, new SuiteNavigation($targets, NavigationFixture::visibility($targets, $apps), $url, $links, $labels), $gremiumState, $menu))->handle(new BeforeTemplateRenderedEvent());
     if (($gremiumState->states['suite-navigation']['br']['label'] ?? null) !== 'Personalrat-Anwendungen') {
         throw new RuntimeException('Die konfigurierte BR-Menübezeichnung fehlt im BR-Quermenü.');
     }

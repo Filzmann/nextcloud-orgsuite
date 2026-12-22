@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- OrgSuite filtert Einstiege, Quermenüs und Weiterleitungen nach den von den
+  Fachapps gemeldeten Zugriffsrechten. Die neue Berechtigungsvorschau im
+  Kontomenü zeigt Menüs und aufklappbare Bereiche mit deaktivierten Aktionen.
+  Sie ist für Datenschutzbeauftragte und bei unbesetzter Gruppe für native
+  Admins verfügbar. Vor dem Update die Fachapps mit Sichtanbieter installieren.
 - Endlosrekursion beim Laden der Nextcloud-Capabilities behoben. OrgSuite
   ermittelt die Menüziele für FLZ, BR und Datenschutz in einer gemeinsamen
   Abfrage und überspringt dabei den erneuten Aufruf des eigenen Menüproviders.

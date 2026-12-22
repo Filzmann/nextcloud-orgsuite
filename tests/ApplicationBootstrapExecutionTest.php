@@ -39,6 +39,7 @@ namespace {
     $application->boot(new class implements IBootContext {});
 
     if ($registration->listeners !== [
+        [\OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent::class, \OCA\OrgSuite\Permission\PermissionProviderListener::class],
         [RegisterProcessingMetadataProvidersEvent::class, OrgSuiteProcessingMetadataProviderListener::class],
         [LoadAdditionalEntriesEvent::class, NavigationListener::class],
         [BeforeTemplateRenderedEvent::class, SuiteAssetsListener::class],
