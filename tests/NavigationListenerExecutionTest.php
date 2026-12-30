@@ -15,6 +15,7 @@ namespace OCP\App { interface IAppManager { public function isEnabledForUser($ap
 namespace OCA\OrgSuite\AppInfo { final class Application { public const APP_ID = 'orgsuite'; } }
 
 namespace {
+    use OCA\OrgSuite\Tests\Support\NavigationFixture;
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
     use OCA\OrgSuite\Listener\NavigationListener;
     use OCA\OrgSuite\Service\SuiteLabelSettingsService;
@@ -30,7 +31,13 @@ namespace {
     use OCP\IAppConfig;
     use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
-    $user = new class implements IUser {};
+    $user = new class implements IUser
+    {
+        public function getUID(): string
+        {
+            return 'ordinary';
+        }
+    };
     $session = new class($user) implements IUserSession { public function __construct(private ?IUser $user) {} public function getUser(): ?IUser { return $this->user; } };
     $apps = new class implements IAppManager {
         public array $enabled = ['flzurlaub', 'brstunden'];
@@ -52,7 +59,7 @@ namespace {
     };
     $labels = new SuiteLabelSettingsService($config);
     $menu = new SuiteMenuSettingsService($config);
-    $listener = new NavigationListener($session, $apps, $navigation, $url, $catalog, $labels, $menu);
+    $listener = new NavigationListener($session, $navigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N());
     $listener->handle(new Event());
     if ($navigation->entries !== []) throw new RuntimeException('Fremdes Event erzeugt Navigation.');
     $listener->handle(new LoadAdditionalEntriesEvent());
@@ -62,19 +69,19 @@ namespace {
     }
     $labels->saveBrLabel('Personalrat');
     $gremiumNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
-    (new NavigationListener($session, $apps, $gremiumNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $gremiumNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     $gremiumEntries = array_map(static fn(callable $entry): array => $entry(), $gremiumNavigation->entries);
     if (($gremiumEntries[1]['name'] ?? null) !== 'Personalrat') {
         throw new RuntimeException('Die BR-Navigation muss der konfigurierten Gremien-Bezeichnung folgen.');
     }
     $apps->enabled = [];
     $emptyNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
-    (new NavigationListener($session, $apps, $emptyNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $emptyNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if ($emptyNavigation->entries !== []) throw new RuntimeException('Leere Suite wird angezeigt.');
 
     $apps->enabled = ['flz_akut'];
     $acuteNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
-    (new NavigationListener($session, $apps, $acuteNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $acuteNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     $acuteEntries = array_map(static fn(callable $entry): array => $entry(), $acuteNavigation->entries);
     if (array_column($acuteEntries, 'id') !== ['orgsuite-flz']) {
         throw new RuntimeException('Die Akutschichtvermittlung aktiviert den FLZ-Einstieg nicht.');
@@ -82,7 +89,7 @@ namespace {
 
     $apps->enabled = ['flz_akut', 'flz_permission_matrix'];
     $dsNavigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
-    (new NavigationListener($session, $apps, $dsNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $dsNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     $dsEntries = array_map(static fn(callable $entry): array => $entry(), $dsNavigation->entries);
     if (array_column($dsEntries, 'id') !== ['orgsuite-flz', 'orgsuite-ds']
         || $dsEntries[1]['name'] !== 'Datenschutz' || $dsEntries[1]['order'] !== 82
@@ -91,12 +98,12 @@ namespace {
     }
 
     $loggedOut = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
-    (new NavigationListener($loggedOut, $apps, $emptyNavigation, $url, $catalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($loggedOut, $emptyNavigation, $url, NavigationFixture::visibility($catalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if ($emptyNavigation->entries !== []) throw new RuntimeException('Anonyme Navigation wurde registriert.');
 
     $missingCatalog = new SuiteCatalogProvider(new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader([]), new \OCA\OrgSuite\Tests\Support\FakeL10N()));
     $apps->enabled = ['flzplaner'];
-    (new NavigationListener($session, $apps, $emptyNavigation, $url, $missingCatalog, $labels, $menu))->handle(new LoadAdditionalEntriesEvent());
+    (new NavigationListener($session, $emptyNavigation, $url, NavigationFixture::visibility($missingCatalog, $apps), $labels, $menu, NavigationFixture::ordinary(), new \OCA\OrgSuite\Tests\Support\FakeL10N()))->handle(new LoadAdditionalEntriesEvent());
     if ($emptyNavigation->entries !== []) throw new RuntimeException('Fehlender Katalog erzeugt einen unsicheren FLZ-Einstieg.');
 
     echo "OrgSuite navigation listener execution tests passed\n";

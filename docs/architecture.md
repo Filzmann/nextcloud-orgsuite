@@ -102,6 +102,35 @@ besitzt keine Fachdaten und erweitert keine Rechte der Zielapps.
   fehlt) wird wie "Capability fehlt" behandelt. Umgesetzt in `flzrooms`
   (`StandaloneNavigationListener`, Tests `tests/StandaloneNavigationListenerTest.php`).
 
+## Sichtbarkeit und Kontovorschau
+
+`SuiteVisibility` verbindet Nextclouds `isEnabledForUser` mit der
+fachlichen Sichtentscheidung über `RegisterSuiteViewProvidersEvent`
+([öffentlicher Vertrag](public-api-v1.md)). Der V1-Katalog enthält weiterhin
+alle deklarierten Menüziele. Hauptnavigation, Weiterleitung und Quermenü
+wenden die Sichtprüfung erst auf die jeweilige Person an. Eine fehlende
+Sichtentscheidung blendet den Eintrag für reguläre Konten aus. Bei der
+Aktualisierung daher die Fachapps vor OrgSuite ausrollen.
+
+Native Admins und Mitglieder der Gruppe `Datenschutzbeauftragte` sehen
+alle aktiven Menüziele. Die Weiterleitung bevorzugt den ersten tatsächlich
+zugänglichen Eintrag und verwendet sonst das erste sichtbare Ziel. Die
+Zielapp prüft die Berechtigung unabhängig. Ein globaler Nextcloud-Appfilter
+würde auch den direkten Zugriff verändern und könnte keine Bedienelemente
+abbilden. Die Vorschau wertet die App-Policies mit dem expliziten Zielkonto
+aus. Die Sitzung und die Rechte des prüfenden Kontos bleiben maßgeblich.
+
+`GET /apps/orgsuite/preview` dient als Link im Kontomenü und lädt ausschließlich
+das leere Formular. Nur diese Leseaktion kommt ohne CSRF-Token aus.
+`POST /apps/orgsuite/preview` prüft den Nextcloud-Token, die Sitzungsrolle
+und anschließend die eingegebene UID. Das Konto muss aktiv sein.
+`PreviewAccess` erlaubt Mitgliedern der DPO-Gruppe die Vorschau.
+Bei leerer oder fehlender Gruppe erlaubt es sie nativen Admins.
+Fehler bei der Gruppenprüfung sperren den Zugriff. Antworten sind
+`private, no-store`. Die Ansicht enthält aufklappbare App-Bereiche und
+inaktive Bedienelemente. Datensatzabhängige Rechte sind bei unvollständiger
+Projektion als Teilvorschau gekennzeichnet.
+
 ## Administration
 
 Gemeinsame Organisations- und Freigabeverträge werden in `flz_organization`
@@ -122,13 +151,15 @@ Ein `PersonalDataProvider` ist für den aktuellen Umfang nicht anwendbar:
 OrgSuite speichert ausschließlich die instanzweite Navigationskonfiguration
 aus `resources/privacy-processing.json`, keine Benutzerkennungen,
 Mitgliedschaften, persönlichen Einstellungen oder fachlichen Datensätze.
-Der vorhandene `ProcessingMetadataProvider` veröffentlicht diesen statischen
-Konfigurationskatalog ohne personenbezogene Laufzeitdaten.
+Der `ProcessingMetadataProvider` veröffentlicht die Beschreibungen von
+`suite_administration` und `suite_access_preview`. Kontokennungen und
+Ergebnisse entstehen nur während der Anfrage. Die Fachapps erhalten das
+Zielkonto bei der jeweiligen Sichtprüfung. Die Rechtsgrundlage der Vorschau
+ist als `PRIVACY-DECISION-REQUIRED` im Katalog ausgewiesen.
 
-Ein eigener `PermissionProvider` ist derzeit nicht anwendbar. OrgSuite vergibt
-keine fachlichen Rollen oder Scopes; die Erreichbarkeit einer Zielapp richtet
-sich nach deren nativer kontobezogener App-Aktivierung und deren eigener
-serverseitiger Autorisierung. Die technische OrgSuite-Konfiguration bleibt
-der nativen Nextcloud-Administration vorbehalten. Navigation erteilt keine
-Rechte in Zielapps. Beide Nichtanwendbarkeiten werden bei neuen persönlichen
-Speichern, Akteursrechten oder fachlichen Endpunkten erneut geprüft.
+Der `PermissionProvider` dokumentiert `suite_menu_all` und `suite_preview`
+mit dem bei der Abfrage geltenden Admin-Fallback. Schlägt die Gruppenprüfung
+fehl, ist das Inventar unvollständig. Die technische OrgSuite-Konfiguration
+bleibt der nativen Nextcloud-Administration vorbehalten. Bei neuem
+Personenbezug, Speicher oder Berechtigungsscope sind die Provider erneut
+zu prüfen.

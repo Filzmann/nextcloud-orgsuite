@@ -1,0 +1,74 @@
+#orgsuite-preview {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: var(--color-main-background);
+    padding: 24px;
+    overflow-wrap: anywhere;
+}
+
+#orgsuite-preview :is(h1, h2, h3) {
+    font-weight: bold;
+    margin-block: 16px 8px;
+}
+
+#orgsuite-preview h1 {
+    font-size: 1.5rem;
+}
+
+#orgsuite-preview form,
+#orgsuite-preview ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 16px;
+}
+
+#orgsuite-preview input {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#orgsuite-preview section li {
+    padding: 8px 12px;
+    border-radius: var(--border-radius-large);
+    background: var(--color-background-hover);
+}
+
+#orgsuite-preview details {
+    border-block-start: 1px solid var(--color-border);
+    padding-block: 8px;
+}
+
+#orgsuite-preview summary {
+    cursor: pointer;
+    padding-block: 8px;
+}
+
+#orgsuite-preview a {
+    display: inline-block;
+    margin-block: 16px;
+    text-decoration: underline;
+}
+
+#orgsuite-preview :focus-visible {
+    outline: 2px solid var(--color-main-text);
+    outline-offset: 3px;
+}
+
+#orgsuite-preview .orgsuite-preview-section {
+    margin-inline-start: 16px;
+    padding-inline: 8px;
+    background: var(--color-background-hover);
+}
+
+#orgsuite-preview .orgsuite-preview-section button:disabled {
+    max-width: 100%;
+    color: var(--color-main-text);
+    white-space: normal;
+    opacity: 1;
+    cursor: default;
+}

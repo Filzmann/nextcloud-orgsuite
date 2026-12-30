@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrgSuite\Controller;
 
 use OCA\OrgSuite\AppInfo\Application;
-use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
-use OCP\App\IAppManager;
+use OCA\OrgSuite\Service\SuiteVisibility;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -23,10 +22,9 @@ use OCP\IUserSession;
 final class EntryController extends Controller {
     public function __construct(
         IRequest $request,
-        private IAppManager $appManager,
         private IUserSession $userSession,
         private IURLGenerator $url,
-        private SuiteCatalogProvider $targets,
+        private SuiteVisibility $visibility,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }
@@ -55,13 +53,9 @@ final class EntryController extends Controller {
             return new NotFoundResponse();
         }
 
-        foreach ($this->targets->forSuite($suite) as $target) {
-            if ($this->appManager->isEnabledForUser($target['app'], $user)) {
-                return new RedirectResponse($this->url->linkToRoute($target['route']));
-            }
-        }
-
-        return new NotFoundResponse();
+        $route = $this->visibility->entryRoute($suite, $user);
+        return $route === null
+            ? new NotFoundResponse()
+            : new RedirectResponse($this->url->linkToRoute($route));
     }
-
 }

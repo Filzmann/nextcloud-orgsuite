@@ -7,6 +7,7 @@ $info = file_get_contents($root . '/appinfo/info.xml');
 $routes = file_get_contents($root . '/appinfo/routes.php');
 $listener = file_get_contents($root . '/lib/Listener/NavigationListener.php');
 $controller = file_get_contents($root . '/lib/Controller/EntryController.php');
+$visibility = file_get_contents($root . '/lib/Service/SuiteVisibility.php');
 $targetCatalog = file_get_contents($root . '/lib/Service/SuiteTargetCatalog.php');
 $publicContract = file_get_contents($root . '/lib/PublicApi/V1/Contract.php');
 $publicProvider = file_get_contents($root . '/lib/PublicApi/V1/SuiteCatalogProvider.php');
@@ -24,18 +25,18 @@ foreach (["'entry#flz'", "'entry#br'", "'entry#ds'"] as $contract) {
         throw new RuntimeException("Suite-Route fehlt: {$contract}");
     }
 }
-foreach (['isEnabledForUser', "'id' => Application::APP_ID . '-' . \$suite", "'name' => \$name"] as $contract) {
+foreach (['SuiteVisibility', "'id' => Application::APP_ID . '-' . \$suite", "'name' => \$name"] as $contract) {
     if (!str_contains($listener, $contract)) {
         throw new RuntimeException("Navigationsvertrag fehlt: {$contract}");
     }
 }
-foreach (['NoAdminRequired', 'NoCSRFRequired', 'RedirectResponse', 'NotFoundResponse', 'isEnabledForUser'] as $contract) {
+foreach (['NoAdminRequired', 'NoCSRFRequired', 'RedirectResponse', 'NotFoundResponse', 'SuiteVisibility'] as $contract) {
     if (!str_contains($controller, $contract)) {
         throw new RuntimeException("Weiterleitungsvertrag fehlt: {$contract}");
     }
 }
-foreach ([$listener, $controller] as $consumer) {
-    if (!str_contains($consumer, 'SuiteCatalogProvider') || !str_contains($consumer, 'forSuite')) {
+foreach ([$visibility] as $consumer) {
+    if (!str_contains($consumer, 'isEnabledForUser') || !str_contains($consumer, 'SuiteCatalogProvider') || !str_contains($consumer, 'forSuite')) {
         throw new RuntimeException('Interne Suite-Ziele werden nicht durchgängig über den öffentlichen V1-Katalog (SuiteCatalogProvider) konsumiert.');
     }
     if (str_contains($consumer, 'Service\\SuiteTargetCatalog')) {

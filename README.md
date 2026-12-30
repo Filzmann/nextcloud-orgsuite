@@ -2,6 +2,25 @@
 
 Gemeinsame Filzmann-/BR-Navigation und Nextcloud-Adminoberfläche für organisationsweite Gruppen-, Hierarchie- und Freigabeeinstellungen. Die technische App-ID bleibt `orgsuite`; Filzmann Hub enthält keine Fachdaten und ist nicht das Release-Bundle Filzmann Full Suite.
 
+## Berechtigungsvorschau
+
+Im Nextcloud-Kontomenü **Berechtigungsvorschau** wählen, die genaue Benutzer-ID
+eines aktiven Kontos eingeben und **Vorschau anzeigen** wählen. Unter
+**Ansichten in den Apps** zuerst eine App und dann den gewünschten Bereich
+aufklappen. Die Vorschau zeigt die sichtbaren Bedienelemente schreibgeschützt.
+Bei einer **Teilvorschau** können weitere Aktionen etwa vom jeweiligen
+Datensatz abhängen. **Vorschau beenden** öffnet wieder das leere Formular.
+Die Sitzung bleibt beim prüfenden Konto.
+
+Mitglieder der Nextcloud-Gruppe `Datenschutzbeauftragte` dürfen Konten prüfen.
+Fehlt die Gruppe oder ist sie leer, können Nextcloud-Admins diese Aufgabe übernehmen.
+Für die eigene Navigation sehen beide Rollen alle aktiven Menüziele.
+
+Für andere Konten erscheint ein Ziel bei aktivierter App und bestätigtem
+fachlichem Zugang. Deshalb die Fachapps mit V1-Sichtanbieter vor OrgSuite
+aktualisieren. Bei fehlendem oder fehlerhaftem Anbieter zeigt die Vorschau
+**Sichtbarkeit unbekannt**. Der Menüeintrag entfällt für reguläre Konten.
+
 ## Staging-Kompatibilität
 
 - Nextcloud 33 bis 35

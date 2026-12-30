@@ -31,7 +31,14 @@ foreach ($iterator as $file) {
     // Validierungsmeldungen aus Services landen per t($error->getMessage()) an der Controllergrenze
     $collect($source, $file->getPathname(), '/InvalidArgumentException\(\'([^\']+)\'/');
 }
-foreach (glob("{$root}/templates/*.php") ?: [] as $file) {
+$templateFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/templates", FilesystemIterator::SKIP_DOTS));
+foreach ($templateFiles as $template)
+{
+    if ($template->getExtension() !== 'php')
+    {
+        continue;
+    }
+    $file = $template->getPathname();
     $collect((string)file_get_contents($file), $file, '/\$l->t\(\'([^\']+)\'/');
 }
 foreach (glob("{$root}/js/*.js") ?: [] as $file) {

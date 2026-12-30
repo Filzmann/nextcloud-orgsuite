@@ -76,6 +76,87 @@
       "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
       "special_safeguards": ["Externe Links öffnen nicht im selben Kontext", "Navigation erteilt keine Rechte", "Admin-Schreibzugriff serverseitig geprüft"],
       "systems": ["Nextcloud", "orgsuite", "AppConfig-Schlüssel external_links, flz_menu_label und br_menu_label", "AppData-Ordner icons"]
+    },
+    {
+      "processing_id": "suite_access_preview",
+      "name": "Berechtigungsabhängige Navigation und schreibgeschützte Kontovorschau",
+      "controller": {
+        "component": "orgsuite (Filzmann Hub)",
+        "business_owner": "Datenschutzbeauftragte"
+      },
+      "data_categories": [
+        "Sitzungskonto, ausgewählte Nextcloud-Benutzer-ID und Aktivstatus",
+        "Adminstatus und Mitgliedschaft in der Gruppe Datenschutzbeauftragte",
+        "Sichtbarkeit von Menüs, Bereichen und Bedienelementen"
+      ],
+      "data_subjects": ["Angemeldete Personen und ausgewählte aktive Nextcloud-Konten"],
+      "purposes": [
+        "Menüeinträge anhand der eigenen App-Berechtigungen anzeigen",
+        "Die Sichtbarkeit für ein ausgewähltes Konto anhand seiner Berechtigungen prüfen"
+      ],
+      "access_roles": [
+        "Angemeldete Personen für ihre eigene Navigation",
+        "Datenschutzbeauftragte für die Vorschau",
+        "Native Nextcloud-Admins für die Vorschau bei fehlender oder leerer Gruppe Datenschutzbeauftragte"
+      ],
+      "recipients": [
+        {
+          "category": "Für das Zielkonto aktivierte Fachapps",
+          "allowed_disclosures": ["Nextcloud-Konto zur app-eigenen Prüfung der Sichtbarkeit"],
+          "conditions": ["Passender registrierter Sichtanbieter und gültige Produktdeklaration"]
+        },
+        {
+          "category": "Zur Vorschau berechtigte Person",
+          "allowed_disclosures": ["Ausgewählte Benutzer-ID, sichtbare Menütexte, Ansichten, Bedienelemente und Prüfstatus"],
+          "conditions": ["Erneute Rollenprüfung vor der Abfrage"]
+        },
+        {
+          "category": "Angemeldete Person",
+          "allowed_disclosures": ["Eigene Navigation"]
+        }
+      ],
+      "data_sources": ["Nextcloud-Sitzung, Benutzer- und Gruppenverwaltung", "Sichtanbieter der Fachapps"],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Kontokennungen und personenbezogene Sichtbarkeit",
+        "planned_processing": "Prüfung der Sichtbarkeit von Menüs und Fachansichten",
+        "missing_decision": "Rechtsgrundlage für die kontobezogene Vorschau",
+        "reason": "Der Betreiber muss den Einsatz für sein Verzeichnis beurteilen.",
+        "technical_impact": "Die Abfrage verarbeitet Berechtigungen des ausgewählten Kontos.",
+        "privacy_preserving_alternative": "Synthetische Testkonten verwenden.",
+        "responsible_party": "ungeklärt",
+        "blocking": true
+      },
+      "retention": {
+        "policy_id": "suite_access_request",
+        "trigger": "Abschluss der Anfrage",
+        "duration_or_deadline": "Bis zum Ende der Anfrage",
+        "action": "delete",
+        "conditions_or_holds": ["Die App legt keine personenbezogene Kopie oder Historie an."]
+      },
+      "logging": {
+        "audit_requirements": ["Fehler der Sichtprüfung oder des Gruppenverzeichnisses datensparsam melden."],
+        "personal_data_policy": "Keine Kennungen von Konten oder Berechtigungsergebnisse im App-Log."
+      },
+      "backup": {
+        "relevance": "not_applicable",
+        "restore_handling": "Keine gespeicherten Vorschauen. Jede neue Anfrage wertet die aktuellen Rechte aus."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Keine app-eigenen gespeicherten Kontodaten.",
+        "other_outputs": ["Angezeigte Menüs und Vorschau im Browser der berechtigten Person"],
+        "minimization": "Die Vorschau enthält nur Bezeichnungen und Prüfstatus. Die Antwort ist mit no-store markiert."
+      },
+      "data_subject_rights": {
+        "article_15": "Zuständige Benutzerverwaltung und jeweilige Fachapp.",
+        "rectification": "Berichtigung an der Quelle in Nextcloud oder in der Fachapp.",
+        "restriction": "Zugriff über Nextcloud und die freigegebenen Rollen beschränken.",
+        "erasure_or_anonymization": "OrgSuite hält keine eigene Kopie."
+      },
+      "international_transfers": "Die Auswertung erfolgt lokal in der Nextcloud-Instanz.",
+      "automated_decisions": "Anzeige der berechtigungsabhängigen Oberfläche.",
+      "special_safeguards": ["Rollenprüfung vor der Kontoauflösung", "CSRF-Prüfung beim Absenden", "Sitzung bleibt beim prüfenden Konto"],
+      "systems": ["Nextcloud", "orgsuite", "Aktivierte Fachapps mit Sichtanbieter"]
     }
   ]
 }
