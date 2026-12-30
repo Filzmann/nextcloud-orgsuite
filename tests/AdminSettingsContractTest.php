@@ -22,6 +22,14 @@ if (str_contains($info, '<app>')) throw new RuntimeException('Nicht unterstützt
 foreach (['external_link_admin#settings', 'external_link_admin#save', '/api/admin/external-links'] as $contract) if (!str_contains($routes, $contract)) throw new RuntimeException("Externe-Link-Adminroute fehlt: {$contract}");
 foreach (['suite_label_admin#settings', 'suite_label_admin#save', '/api/admin/suite-label'] as $contract) if (!str_contains($routes, $contract)) throw new RuntimeException("Suite-Bezeichnungs-Adminroute fehlt: {$contract}");
 foreach (["new TemplateResponse(Application::APP_ID, 'admin', [", "'organizationAdminUrl' =>"] as $contract) if (!str_contains($setting, $contract)) throw new RuntimeException("Eigenes Admin-Template fehlt: {$contract}");
+
+// Einer Admin-Oberfläche (2026-12-29, Simon): Die Organisationsverwaltung wird im
+// Filzmann Hub eingebettet (same-origin iframe), statt eines zweiten Admin-Bereichs.
+$adminTemplate = file_get_contents($root . '/templates/admin.php');
+if ($adminTemplate === false) throw new RuntimeException('Admin-Template konnte nicht gelesen werden.');
+if (!str_contains($adminTemplate, '<iframe') || !str_contains($adminTemplate, 'orgsuite-org-admin-frame') || !str_contains($adminTemplate, '$organizationAdminUrl')) throw new RuntimeException('Das Admin-Template muss die Organisationsverwaltung (flz_organization.admin.index) als iframe einbetten.');
+$adminCss = file_get_contents($root . '/css/external-links-admin.css');
+if ($adminCss === false || !str_contains($adminCss, '.orgsuite-org-admin-frame')) throw new RuntimeException('Das Admin-CSS muss den iframe-Rahmen (.orgsuite-org-admin-frame) stylen.');
 if (!str_contains($setting, 'isEnabledForUser') || !str_contains($setting, "'flz_organization'")) throw new RuntimeException('Der Link zur Organisationsverwaltung muss auf die aktivierte flz_organization-App geprüft werden (sonst leere href bzw. RouteNotFoundException).');
 if (str_contains($setting, 'localbase')) throw new RuntimeException('OrgSuite darf nicht mehr das LocalBase-Organisationsformular einbinden.');
 foreach (["addScript('orgsuite', 'external-links-admin')", "addStyle('orgsuite', 'external-links-admin')"] as $contract) if (!str_contains($setting, $contract)) throw new RuntimeException("Externe-Link-Adminasset fehlt: {$contract}");

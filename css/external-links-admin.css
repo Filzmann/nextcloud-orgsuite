@@ -105,3 +105,21 @@
         grid-template-columns: 1fr;
     }
 }
+
+.orgsuite-org-admin-frame {
+    width: 100%;
+    min-height: 70vh;
+    margin-top: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large);
+    background: var(--color-main-background);
+}
+
+.orgsuite-icon-preview {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 64px;
+    max-height: 64px;
+    margin: 8px 0;
+}

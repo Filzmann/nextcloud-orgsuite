@@ -85,6 +85,7 @@ OC.L10N.register(
     "Ungültige Reihenfolge.": "Invalid order.",
     "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.": "When deactivated, OrgSuite does not register FLZ/BR entries in the Nextcloud app menu; the apps then show their own main navigation entries.",
     "Zur Organisationsverwaltung (flz_organization)": "Go to organization administration (flz_organization)",
+    "Organisationsverwaltung (flz_organization)": "Organization administration (flz_organization)",
     "externer Link": "external link",
     "{label} verschieben": "move {label}",
     "{suite}-Menü": "{suite} menu",
