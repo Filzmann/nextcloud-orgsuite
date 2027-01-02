@@ -59,7 +59,8 @@ OC.L10N.register(
     "externer Link": "externer Link",
     "{label} verschieben": "{label} verschieben",
     "{suite}-Menü": "{suite}-Menü",
-    "Öffnen": "Öffnen"
+    "Öffnen": "Öffnen",
+    "flz_organization V1 (AuthorizationChangeService) ist nicht verfügbar; die Zeile bleibt unverändert.": "flz_organization V1 (AuthorizationChangeService) ist nicht verfügbar; die Zeile bleibt unverändert."
 },
     {"pluralForm":"nplurals=2; plural=(n != 1);"}
 )

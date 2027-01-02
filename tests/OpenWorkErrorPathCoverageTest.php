@@ -109,6 +109,7 @@ namespace {
     // 3) PreviewAccess: Fehler im GroupManager ist fail-closed false und wird geloggt.
     $throwingGroups = new class implements \OCP\IGroupManager {
         public function isAdmin(string $uid): bool { throw new RuntimeException('kaputt'); }
+        public function getUserGroupIds(\OCP\IUser $user): array { throw new RuntimeException('kaputt'); }
     };
     assertSameValue(false, (new PreviewAccess($throwingGroups, $logger))->canSeeAllApps($user), 'Throw im GroupManager muss fail-closed false liefern.');
     assertSameValue(1, count($logger->warnings), 'Der Fehler muss geloggt werden.');
@@ -124,6 +125,7 @@ namespace {
     $adminGroups = new class implements \OCP\IGroupManager {
         public function isAdmin(string $uid): bool { return true; }
         public function get(string $gid): ?\OCP\IGroup { return null; }
+        public function getUserGroupIds(\OCP\IUser $user): array { return []; }
     };
     $allAccess = new PreviewAccess($adminGroups, $logger);
     $mk = static fn (string $class) => (new ReflectionClass($class))->newInstanceWithoutConstructor();
