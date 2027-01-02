@@ -40,6 +40,7 @@ namespace {
 
     if ($registration->listeners !== [
         [\OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent::class, \OCA\OrgSuite\Permission\PermissionProviderListener::class],
+        [\OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent::class, \OCA\OrgSuite\Permission\OrgSuitePermissionChangeHandlerListener::class],
         [RegisterProcessingMetadataProvidersEvent::class, OrgSuiteProcessingMetadataProviderListener::class],
         [LoadAdditionalEntriesEvent::class, NavigationListener::class],
         [BeforeTemplateRenderedEvent::class, SuiteAssetsListener::class],

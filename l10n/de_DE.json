@@ -58,6 +58,10 @@
     "externer Link": "externer Link",
     "{label} verschieben": "{label} verschieben",
     "{suite}-Menü": "{suite}-Menü",
-    "Öffnen": "Öffnen"
+    "Öffnen": "Öffnen",
+    "Unbekannte Suite-Berechtigung.": "Unbekannte Suite-Berechtigung.",
+    "Die Gruppe existiert nicht in Nextcloud.": "Die Gruppe existiert nicht in Nextcloud.",
+    "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.",
+    "Unbekannte Berechtigungszeile.": "Unbekannte Berechtigungszeile."
   }
 }

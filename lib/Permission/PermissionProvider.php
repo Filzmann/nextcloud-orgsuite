@@ -19,6 +19,7 @@ final class PermissionProvider implements ProviderContract
     public function __construct(
         private PreviewAccess $access,
         private IL10N $l10n,
+        private ?\OCA\OrgSuite\Service\SuitePermissionOverrideService $overrides = null,
     )
     {
     }
@@ -53,6 +54,11 @@ final class PermissionProvider implements ProviderContract
 
     private function rule(string $permission, string $label, PermissionCondition $condition): PermissionRule
     {
+        // App-lokale Gruppen-Overrides aus der Berechtigungsmatrix erweitern die Bedingung alternativ.
+        $overrideGroups = $this->overrides?->overrides()[$permission] ?? [];
+        if ($overrideGroups !== []) {
+            $condition = PermissionCondition::any([$condition, ...array_map(static fn(string $g): PermissionCondition => PermissionCondition::group($g), $overrideGroups)]);
+        }
         return new PermissionRule(
             'suite',
             'Filzmann Hub',
