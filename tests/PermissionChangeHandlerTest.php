@@ -106,14 +106,9 @@ namespace {
     use OCA\OrgSuite\Permission\OrgSuitePermissionChangeHandler;
     use OCA\OrgSuite\Permission\OrgSuitePermissionChangeHandlerListener;
     use OCA\OrgSuite\Permission\PermissionProvider;
+    use OCA\OrgSuite\Service\OrganizationAuthorizationGateway;
     use OCA\OrgSuite\Service\PreviewAccess;
-    use OCA\OrgSuite\Service\SuitePermissionOverrideService;
 
-    $config = new class implements \OCP\IAppConfig {
-        public array $values = [];
-        public function getValueString(string $appId, string $key, string $default = ''): string { return $this->values[$appId][$key] ?? $default; }
-        public function setValueString(string $appId, string $key, string $value): void { $this->values[$appId][$key] = $value; }
-    };
     $mkUser = static fn(string $uid): \OCP\IUser => new class($uid) implements \OCP\IUser {
         public function __construct(private string $uid) {}
         public function getUID(): string { return $this->uid; }
@@ -125,7 +120,7 @@ namespace {
                 public function __construct(private string $gid, private $mkUser) {}
                 public function getGID(): string { return $this->gid; }
                 public function inGroup(\OCP\IUser $user): bool { return $this->gid === 'Datenschutzbeauftragte' && $user->getUID() === 'dpo'; }
-                public function searchUsers(string $search = '', ?int $limit = null, ?int $offset = null): array { return $this->gid === 'Datenschutzbeauftragte' ? [($this->mkUser)('dpo')] : []; }
+                public function searchUsers(string $search = '', ?int $limit = null, ?int $offset = null): array { return []; }
             } : null;
         }
         public function isAdmin(string $uid): bool { return $uid === 'admin'; }
@@ -137,16 +132,39 @@ namespace {
     $l10n = new class implements \OCP\IL10N {
         public function t(string $text, array $parameters = []): string { return $text; }
     };
-    $overrides = new SuitePermissionOverrideService($config, $groups);
-    $access = new PreviewAccess($groups, $logger, $overrides);
-    $handler = new OrgSuitePermissionChangeHandler($overrides);
+    // Gateway-Fake: zeichnet die Durchreichung auf, hält die Scopes kanonisch vor.
+    $gateway = new class extends OrganizationAuthorizationGateway {
+        /** @var list<array{0:string,1:string,2:bool}> */
+        public array $calls = [];
+        public bool $available = true;
+        /** @var array<string,list<string>> */
+        public array $scopes = [];
+        public function __construct() {}
+        public function peerGroups(string $scope): array { return $this->available ? ($this->scopes[$scope] ?? []) : []; }
+        public function grantPeerGroup(string $scope, string $groupId): ?array { return $this->record($scope, $groupId, true); }
+        public function revokePeerGroup(string $scope, string $groupId): ?array { return $this->record($scope, $groupId, false); }
+        private function record(string $scope, string $groupId, bool $grant): ?array {
+            if (!$this->available) return null;
+            $this->calls[] = [$scope, $groupId, $grant];
+            $current = $this->scopes[$scope] ?? [];
+            $before = (string)json_encode(array_values($current), JSON_UNESCAPED_UNICODE);
+            $this->scopes[$scope] = $grant
+                ? array_values(array_unique([...$current, $groupId]))
+                : array_values(array_diff($current, [$groupId]));
+            $after = (string)json_encode(array_values($this->scopes[$scope]), JSON_UNESCAPED_UNICODE);
+            return ['before' => $before, 'after' => $after];
+        }
+    };
+    $access = new PreviewAccess($groups, $logger, $gateway);
+    $handler = new OrgSuitePermissionChangeHandler($gateway);
 
     // Descriptor + Supports
     if ($handler->descriptor()->appId() !== 'orgsuite') throw new RuntimeException('Descriptor-App-ID');
     if ($handler->descriptor()->capabilities() !== ['right-change']) throw new RuntimeException('Descriptor-Capability');
     if (!$handler->supports('suite', 'Filzmann Hub', 'orgsuite')) throw new RuntimeException('supports eigene App');
     if ($handler->supports('suite', 'Filzmann Hub', 'flzurlaub')) throw new RuntimeException('supports fremde App abgelehnt');
-    if (!$handler->supportsDetailed('suite', 'Filzmann Hub', SuitePermissionOverrideService::MENU_ALL, 'orgsuite')) throw new RuntimeException('supportsDetailed suite_menu_all');
+    if (!$handler->supportsDetailed('suite', 'Filzmann Hub', 'suite_menu_all', 'orgsuite')) throw new RuntimeException('supportsDetailed suite_menu_all');
+    if (!$handler->supportsDetailed('suite', 'Filzmann Hub', 'suite_preview', 'orgsuite')) throw new RuntimeException('supportsDetailed suite_preview');
     if ($handler->supportsDetailed('suite', 'Filzmann Hub', 'unbekannt', 'orgsuite')) throw new RuntimeException('unbekanntes Recht abgelehnt');
 
     // Base grant/revoke ohne Permission-Key -> DomainException
@@ -155,38 +173,46 @@ namespace {
         catch (DomainException) {}
     }
 
-    // grantDetailed persistiert ausschließlich den Override-Store
-    $result = $handler->grantDetailed('suite', 'Filzmann Hub', SuitePermissionOverrideService::MENU_ALL, 'orgsuite', 'Leitung');
+    // grantDetailed reicht in den kanonischen org-Scope durch (suite.menu)
+    $result = $handler->grantDetailed('suite', 'Filzmann Hub', 'suite_menu_all', 'orgsuite', 'Leitung');
     if ($result !== ['before' => '[]', 'after' => '["Leitung"]']) throw new RuntimeException('grantDetailed before/after: ' . json_encode($result));
-    $stored = json_decode($config->values['orgsuite']['permission_group_overrides'], true);
-    if (($stored['overrides']['suite_menu_all'] ?? null) !== ['Leitung']) throw new RuntimeException('Override nicht persistiert');
+    if ($gateway->calls !== [['suite.menu', 'Leitung', true]]) throw new RuntimeException('Durchreichung muss an Scope suite.menu gehen: ' . json_encode($gateway->calls));
 
-    // Runtime: Override erlaubt Menüsicht ohne DPO/Admin; ohne Override bleibt sie verweigert
-    if (!$access->canSeeAllApps(($mkUser)('lead'))) throw new RuntimeException('Override muss canSeeAllApps erlauben');
-    if ($access->canSeeAllApps(($mkUser)('nobody'))) throw new RuntimeException('Ohne Override/DPO/Admin muss canSeeAllApps verweigert bleiben');
+    // Runtime: kanonischer Scope erlaubt Menüsicht ohne DPO/Admin
+    if (!$access->canSeeAllApps(($mkUser)('lead'))) throw new RuntimeException('Scope muss canSeeAllApps erlauben');
+    if ($access->canSeeAllApps(($mkUser)('nobody'))) throw new RuntimeException('Ohne Scope/DPO/Admin muss canSeeAllApps verweigert bleiben');
 
-    // revokeDetailed entfernt die Gruppe wieder
-    $result = $handler->revokeDetailed('suite', 'Filzmann Hub', SuitePermissionOverrideService::MENU_ALL, 'orgsuite', 'Leitung');
+    // revokeDetailed reicht als revoke durch und entzieht das Recht wieder
+    $result = $handler->revokeDetailed('suite', 'Filzmann Hub', 'suite_menu_all', 'orgsuite', 'Leitung');
     if ($result !== ['before' => '["Leitung"]', 'after' => '[]']) throw new RuntimeException('revokeDetailed before/after');
     if ($access->canSeeAllApps(($mkUser)('lead'))) throw new RuntimeException('Nach Revoke muss canSeeAllApps wieder verweigert sein');
 
-    // unbekannte Capability / Gruppe -> InvalidArgumentException ohne Schreibzugriff
-    $snapshot = $config->values;
+    // suite_preview landet im Scope suite.preview
+    $handler->grantDetailed('suite', 'Filzmann Hub', 'suite_preview', 'orgsuite', 'Leitung');
+    if ($gateway->calls[2] !== ['suite.preview', 'Leitung', true]) throw new RuntimeException('suite_preview muss an Scope suite.preview gehen');
+    if (!$access->canPreview(($mkUser)('lead'))) throw new RuntimeException('Scope muss canPreview erlauben');
+
+    // Provider ohne V1-Schreibzugriff -> DomainException, kein stiller No-Op
+    $gateway->available = false;
+    try { $handler->grantDetailed('suite', 'Filzmann Hub', 'suite_menu_all', 'orgsuite', 'Leitung'); throw new RuntimeException('fehlender org-V1-Vertrag muss DomainException werfen'); }
+    catch (DomainException) {}
+    $gateway->available = true;
+
+    // unbekannte Capability -> InvalidArgumentException ohne Durchreichung
+    $callCount = count($gateway->calls);
     try { $handler->grantDetailed('suite', 'Filzmann Hub', 'unbekannt', 'orgsuite', 'Leitung'); throw new RuntimeException('unbekannte Capability muss werfen'); }
     catch (InvalidArgumentException) {}
-    try { $handler->grantDetailed('suite', 'Filzmann Hub', SuitePermissionOverrideService::PREVIEW, 'orgsuite', 'gibts-nicht'); throw new RuntimeException('unbekannte Gruppe muss werfen'); }
-    catch (InvalidArgumentException) {}
-    if ($config->values !== $snapshot) throw new RuntimeException('AppConfig darf bei Fehlern nicht beschrieben werden');
+    if (count($gateway->calls) !== $callCount) throw new RuntimeException('Bei unbekannter Capability darf nichts durchgereicht werden');
 
-    // Provider: Override-Gruppe erweitert die Zeilenbedingung alternativ
-    $handler->grantDetailed('suite', 'Filzmann Hub', SuitePermissionOverrideService::PREVIEW, 'orgsuite', 'Leitung');
-    $provider = new PermissionProvider($access, $l10n, $overrides);
+    // Provider: kanonische Scope-Gruppe erweitert die Zeilenbedingung alternativ
+    $gateway->scopes['suite.preview'] = ['Leitung'];
+    $provider = new PermissionProvider($access, $l10n, $gateway);
     foreach ($provider->collect()->rules as $rule) {
-        if ($rule->permission === SuitePermissionOverrideService::PREVIEW) {
+        if ($rule->permission === 'suite_preview') {
             $c = $rule->condition;
             $groupChildren = array_map(fn($x) => $x->groupId, array_filter($c->children ?? [], fn($x) => $x->operator === 'group'));
             if ($c->operator !== 'any' || !in_array('Leitung', $groupChildren, true)) {
-                throw new RuntimeException('Provider muss Override-Gruppe alternativ in die Preview-Bedingung aufnehmen');
+                throw new RuntimeException('Provider muss Scope-Gruppe alternativ in die Preview-Bedingung aufnehmen');
             }
         }
     }

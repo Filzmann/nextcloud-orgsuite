@@ -117,7 +117,8 @@ OC.L10N.register(
     "Datenschutz-Menübezeichnung": "Data protection menu label",
     "Datenschutz-Link hinzufügen": "Add data protection link",
     "Die Bezeichnungen erscheinen im Nextcloud-Appmenü, benennen die gemeinsamen Quermenüs und liefern die Buchstaben-Monogramme der App-Icons (z. B. Ambulante Dienste als AD). Ohne individuelle Bezeichnung bleiben die Icons FLZ, BR bzw. DS.": "The labels appear in the Nextcloud app menu, name the shared cross menus and provide the letter monograms for the app icons (e.g. Ambulante Dienste as AD). Without a custom label, the icons remain FLZ, BR or DS.",
-    "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-/Datenschutz-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.": "When disabled, OrgSuite registers no FLZ/BR/data-protection entries in the Nextcloud app menu; the apps then show their own main navigation entries."
+    "Wenn deaktiviert, registriert OrgSuite keine FLZ-/BR-/Datenschutz-Einträge im Nextcloud-Appmenü; die Fachapps blenden dann ihre eigenen Hauptnavigationseinträge ein.": "When disabled, OrgSuite registers no FLZ/BR/data-protection entries in the Nextcloud app menu; the apps then show their own main navigation entries.",
+    "flz_organization V1 (AuthorizationChangeService) ist nicht verfügbar; die Zeile bleibt unverändert.": "flz_organization V1 (AuthorizationChangeService) is not available; the row remains unchanged."
 },
     {"pluralForm":"nplurals=2; plural=(n != 1);"}
 )

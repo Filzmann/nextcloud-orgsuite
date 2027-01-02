@@ -130,6 +130,10 @@ namespace
         {
             return $id === 'admin';
         }
+        public function getUserGroupIds(IUser $user): array
+        {
+            return $this->members !== null && in_array($user->getUID(), $this->members, true) ? ['Datenschutzbeauftragte'] : [];
+        }
     };
     $apps = new class implements OCP\App\IAppManager
     {

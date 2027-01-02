@@ -41,6 +41,11 @@ namespace OCA\OrgSuite\Tests\Support
                     return false;
                 }
 
+                public function getUserGroupIds(\OCP\IUser $user): array
+                {
+                    return [];
+                }
+
                 public function get(string $name): ?object
                 {
                     return null;

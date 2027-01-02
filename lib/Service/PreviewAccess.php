@@ -16,7 +16,7 @@ final class PreviewAccess
     public function __construct(
         private IGroupManager $groups,
         private LoggerInterface $logger,
-        private ?SuitePermissionOverrideService $permissionOverrides = null,
+        private ?OrganizationAuthorizationGateway $organization = null,
     )
     {
     }
@@ -26,11 +26,11 @@ final class PreviewAccess
     {
         try
         {
-            if ($this->permissionOverrides?->hasAnyCapability(
-                array_map('strval', $this->groups->getUserGroupIds($user)),
-                [SuitePermissionOverrideService::MENU_ALL],
-            ) === true) {
-                return true;
+            $actorGroups = array_map('strval', $this->groups->getUserGroupIds($user));
+            foreach ($this->organization?->peerGroups('suite.menu') ?? [] as $scopeGroup) {
+                if (in_array($scopeGroup, $actorGroups, true)) {
+                    return true;
+                }
             }
             return $this->groups->isAdmin($user->getUID())
                 || $this->groups->get(self::DPO_GROUP)?->inGroup($user) === true;
@@ -50,11 +50,11 @@ final class PreviewAccess
         }
         try
         {
-            if ($this->permissionOverrides?->hasAnyCapability(
-                array_map('strval', $this->groups->getUserGroupIds($actor)),
-                [SuitePermissionOverrideService::PREVIEW],
-            ) === true) {
-                return true;
+            $actorGroups = array_map('strval', $this->groups->getUserGroupIds($actor));
+            foreach ($this->organization?->peerGroups('suite.preview') ?? [] as $scopeGroup) {
+                if (in_array($scopeGroup, $actorGroups, true)) {
+                    return true;
+                }
             }
             $group = $this->groups->get(self::DPO_GROUP);
             if ($group?->inGroup($actor) === true)
