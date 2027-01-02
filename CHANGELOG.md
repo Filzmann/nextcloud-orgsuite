@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Berechtigungsmatrix right-change (2026-12-31): Neuer `OrgSuitePermissionChangeHandler` (V1, `DetailedPermissionChangeHandler`) macht die beiden Suite-Zeilen (`suite_menu_all`, `suite_preview`) schreibbar. Native Ablage: `SuitePermissionOverrideService` (AppConfig `permission_group_overrides`); `PreviewAccess` wertet Overrides im Runtime-Pfad aus, `PermissionProvider` projiziert sie alternativ in die Zeilenbedingungen. 4 neue l10n-Schlüssel. Tests: `tests/PermissionChangeHandlerTest.php`, Bootstrap-Vertrag aktualisiert — PHP-/JS-Suite grün.
+
 - Icon-Anzeige im Hub-Backend begrenzt (2026-12-29, Simon): `.orgsuite-icon-preview` (Suite-Icon-Vorschau) ist jetzt auf max. 64 × 64 px begrenzt — zuvor renderte das Vorschau-`img` in natürlicher Größe und konnte die Admin-Seite sprengen. Versions-Bump 0.4.0-rc.2 → 0.4.0-rc.3 (CSS). Tests: `php tests/run.php`, `node tests/run-js.mjs` grün.
 
 - Eine Admin-Oberfläche (2026-12-29, Simon: „Hub, OrgSuite und Organisation im Admin zusammenführen“): Der Filzmann Hub bettet die Organisationsverwaltung (flz_organization.admin.index) jetzt same-origin als iframe direkt in die Hub-Adminseite ein (Fallback-Link bleibt); damit gibt es bei aktiver Suite nur noch einen Admin-Bereich statt separater Einträge. flz_organization registriert dazu kein eigenes `<settings>`-Section mehr. Versions-Bump 0.4.0-rc.1 → 0.4.0-rc.2 (CSS-Änderung). Test: AdminSettingsContractTest (iframe + .orgsuite-org-admin-frame im Template/CSS); `php tests/run.php`, `node tests/run-js.mjs` grün.

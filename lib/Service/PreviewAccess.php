@@ -16,6 +16,7 @@ final class PreviewAccess
     public function __construct(
         private IGroupManager $groups,
         private LoggerInterface $logger,
+        private ?SuitePermissionOverrideService $permissionOverrides = null,
     )
     {
     }
@@ -25,6 +26,12 @@ final class PreviewAccess
     {
         try
         {
+            if ($this->permissionOverrides?->hasAnyCapability(
+                array_map('strval', $this->groups->getUserGroupIds($user)),
+                [SuitePermissionOverrideService::MENU_ALL],
+            ) === true) {
+                return true;
+            }
             return $this->groups->isAdmin($user->getUID())
                 || $this->groups->get(self::DPO_GROUP)?->inGroup($user) === true;
         }
@@ -43,6 +50,12 @@ final class PreviewAccess
         }
         try
         {
+            if ($this->permissionOverrides?->hasAnyCapability(
+                array_map('strval', $this->groups->getUserGroupIds($actor)),
+                [SuitePermissionOverrideService::PREVIEW],
+            ) === true) {
+                return true;
+            }
             $group = $this->groups->get(self::DPO_GROUP);
             if ($group?->inGroup($actor) === true)
             {
